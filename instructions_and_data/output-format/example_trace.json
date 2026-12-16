@@ -1,0 +1,58 @@
+[
+  {
+    "step": 1,
+    "agent": "travel_agent",
+    "action": "propose",
+    "summary": "פותח משימה ומחלק לסוכנים",
+    "round": 1
+  },
+  {
+    "step": 2,
+    "agent": "budget",
+    "action": "propose",
+    "summary": "אילת, אוטובוס הלוך וטיסה חזור",
+    "round": 1
+  },
+  {
+    "step": 3,
+    "agent": "itinerary",
+    "action": "propose",
+    "summary": "כולל את המצפה התת-ימי",
+    "round": 1
+  },
+  {
+    "step": 4,
+    "agent": "accessibility",
+    "action": "veto",
+    "summary": "המצפה התת-ימי: 40 מדרגות, דנה לא יכולה",
+    "round": 1
+  },
+  {
+    "step": 5,
+    "agent": "travel_agent",
+    "action": "revise",
+    "summary": "מחזיר את המסלול לתיקון אצל סוכן המסלול",
+    "round": 2
+  },
+  {
+    "step": 6,
+    "agent": "itinerary",
+    "action": "revise",
+    "summary": "מחליף את המצפה בספא",
+    "round": 2
+  },
+  {
+    "step": 7,
+    "agent": "accessibility",
+    "action": "approve",
+    "summary": "כל הפעילויות עד 8 מדרגות",
+    "round": 2
+  },
+  {
+    "step": 8,
+    "agent": "travel_agent",
+    "action": "approve",
+    "summary": "התוכנית מוכנה",
+    "round": 2
+  }
+]

@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "trip_plan",
+  "type": "object",
+  "required": [
+    "scenario_id",
+    "status"
+  ],
+  "properties": {
+    "scenario_id": {
+      "type": "string",
+      "description": "s1 עד s4"
+    },
+    "status": {
+      "enum": [
+        "feasible",
+        "infeasible"
+      ]
+    },
+    "destination": {
+      "enum": [
+        "ETH",
+        "ATH",
+        "LON"
+      ]
+    },
+    "traveler_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "אופציונלי. ברירת מחדל: כל המטיילים"
+    },
+    "transport": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "transport_id",
+          "date",
+          "traveler_ids"
+        ]
+      }
+    },
+    "lodging": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "hotel_id",
+          "check_in",
+          "check_out",
+          "rooms"
+        ],
+        "properties": {
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "room_type",
+                "traveler_ids"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "date",
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "activity_id",
+                "start",
+                "end",
+                "traveler_ids"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "doc_id",
+          "traveler_ids"
+        ]
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": [
+        "total"
+      ],
+      "properties": {
+        "total": {
+          "type": "number"
+        },
+        "by_category": {
+          "type": "object"
+        }
+      }
+    },
+    "tradeoffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "issue",
+          "decision",
+          "reason"
+        ]
+      }
+    },
+    "violated_constraints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "חובה כש-status הוא infeasible"
+    },
+    "question_for_human": {
+      "type": "string",
+      "description": "חובה כש-status הוא infeasible"
+    },
+    "alternatives": {
+      "type": "array",
+      "description": "חובה כש-status הוא infeasible, לפחות 2. כל חלופה היא תוכנית מלאה + relaxes",
+      "items": {
+        "type": "object",
+        "required": [
+          "relaxes"
+        ],
+        "properties": {
+          "relaxes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "budget",
+                "passport",
+                "abroad_only",
+                "everyone_travels"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

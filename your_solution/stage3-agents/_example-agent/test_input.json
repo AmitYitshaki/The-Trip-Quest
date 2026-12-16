@@ -1,0 +1,5 @@
+{
+  "destination": "ETH",
+  "dates": { "start": "2027-03-14", "end": "2027-03-18" },
+  "activity_ids": ["A-ETH-01", "A-ETH-02"]
+}

@@ -1,0 +1,4 @@
+[
+  { "activity_id": "A-ETH-01", "ok": true, "reason": "יובש בימים האלה" },
+  { "activity_id": "A-ETH-02", "ok": false, "reason": "תחזית גשם ביום הפעילות" }
+]

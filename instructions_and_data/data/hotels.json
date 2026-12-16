@@ -1,0 +1,128 @@
+[
+  {
+    "id": "H-ETH-1",
+    "city": "ETH",
+    "name": "מלון \"ים סוף\" - ריזורט שקט על החוף",
+    "stars": 4,
+    "steps": 0,
+    "elevator": false,
+    "quiet": true,
+    "room_price_per_night": {
+      "single": 600,
+      "double": 900
+    },
+    "notes": "חדרי קומת קרקע, רחוק מהטיילת"
+  },
+  {
+    "id": "H-ETH-2",
+    "city": "ETH",
+    "name": "מלון \"הטיילת\" - במרכז הבילוי",
+    "stars": 3,
+    "steps": 4,
+    "elevator": false,
+    "quiet": false,
+    "room_price_per_night": {
+      "single": 500,
+      "double": 700
+    },
+    "notes": "מול הברים, רועש בערבים"
+  },
+  {
+    "id": "H-ETH-3",
+    "city": "ETH",
+    "name": "אכסניית \"הר\"",
+    "stars": 2,
+    "steps": 24,
+    "elevator": false,
+    "quiet": false,
+    "room_price_per_night": {
+      "single": 250,
+      "double": 380
+    },
+    "notes": "מדרגות בלבד, בלי מעלית"
+  },
+  {
+    "id": "H-ATH-1",
+    "city": "ATH",
+    "name": "מלון בוטיק בפלאקה",
+    "stars": 3,
+    "steps": 28,
+    "elevator": false,
+    "quiet": false,
+    "room_price_per_night": {
+      "single": 350,
+      "double": 480
+    },
+    "notes": "בניין היסטורי, בלי מעלית"
+  },
+  {
+    "id": "H-ATH-2",
+    "city": "ATH",
+    "name": "מלון \"מטרופוליס\" עם מעלית",
+    "stars": 4,
+    "steps": 3,
+    "elevator": true,
+    "quiet": false,
+    "room_price_per_night": {
+      "single": 420,
+      "double": 560
+    },
+    "notes": "במרכז, כניסה במפלס הרחוב"
+  },
+  {
+    "id": "H-ATH-3",
+    "city": "ATH",
+    "name": "הוסטל מונסטיראקי",
+    "stars": 2,
+    "steps": 12,
+    "elevator": false,
+    "quiet": false,
+    "room_price_per_night": {
+      "single": 200,
+      "double": 300
+    },
+    "notes": "ליד הברים, רועש"
+  },
+  {
+    "id": "H-LON-1",
+    "city": "LON",
+    "name": "מלון קינגס קרוס",
+    "stars": 4,
+    "steps": 2,
+    "elevator": true,
+    "quiet": false,
+    "room_price_per_night": {
+      "single": 700,
+      "double": 900
+    },
+    "notes": "ליד תחנת הרכבת, יש מעלית"
+  },
+  {
+    "id": "H-LON-2",
+    "city": "LON",
+    "name": "בית בוטיק בנוטינג היל",
+    "stars": 4,
+    "steps": 18,
+    "elevator": false,
+    "quiet": true,
+    "room_price_per_night": {
+      "single": 600,
+      "double": 750
+    },
+    "notes": "בית עירוני שקט, מדרגות לחדרים"
+  },
+  {
+    "id": "H-LON-3",
+    "city": "LON",
+    "name": "לודג' תקציבי בצ'לסי",
+    "stars": 2,
+    "steps": 6,
+    "elevator": false,
+    "quiet": false,
+    "room_price_per_night": {
+      "single": 380,
+      "double": 520
+    },
+    "notes": "בסיסי, ליד כביש ראשי"
+  }
+]

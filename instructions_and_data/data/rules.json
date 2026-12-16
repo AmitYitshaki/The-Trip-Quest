@@ -1,0 +1,78 @@
+{
+  "world_version": "1.0",
+  "currency": "ILS",
+  "note": "עולם הנסיעות הוא פיקטיבי ומפושט. כל מה שמופיע בקבצים בתיקייה data הוא האמת היחידה. אם משהו לא מופיע כאן, הוא לא קיים.",
+  "time_format": "כל השעות בשעון המקומי של היעד, בפורמט HH:MM",
+  "days": {
+    "sun": "ראשון",
+    "mon": "שני",
+    "tue": "שלישי",
+    "wed": "רביעי",
+    "thu": "חמישי",
+    "fri": "שישי",
+    "sat": "שבת"
+  },
+  "room_types": {
+    "single": 1,
+    "double": 2
+  },
+  "shabbat": "בישראל אין טיסות ואוטובוסים בשבת. מקומות עם days בלי sat סגורים בשבת. בשישי רבים נסגרים מוקדם (hours_override).",
+  "costs": {
+    "lodging": "מחיר החדר ללילה כפול מספר הלילות (חדר, לא לאדם)",
+    "activities": "price_pp לכל משתתף",
+    "meals": "ארוחות נספרות רק אם הן מופיעות כפעילות (category food). ארוחות בוקר כלולות במחיר המלון",
+    "rooms": "חלוקת מחיר החדר בין השוהים בו לצורך התקציב האישי"
+  },
+  "timing": {
+    "flight_checkin_buffer_min": 180,
+    "bus_buffer_min": 30,
+    "note": "אחרי הנחיתה או ההגעה צריך זמן העברה למלון (transfer_min). לפני היציאה צריך להגיע לשדה או לתחנה בזמן (buffer), פלוס זמן העברה."
+  },
+  "destinations": {
+    "ETH": {
+      "name": "אילת",
+      "country": "IL",
+      "abroad": false,
+      "transfer_min": 30,
+      "local_transport_pp_per_day": 0,
+      "passport": null,
+      "documents": []
+    },
+    "ATH": {
+      "name": "אתונה",
+      "country": "GR",
+      "abroad": true,
+      "transfer_min": 60,
+      "local_transport_pp_per_day": 25,
+      "passport": {
+        "type": "schengen",
+        "min_validity_months_after_departure": 3,
+        "note": "יוון שייכת ל\"אזור שנגן\": קבוצת מדינות באירופה עם כללי כניסה משותפים. בהן הדרכון חייב להיות תקף לפחות 3 חודשים אחרי תאריך היציאה"
+      },
+      "documents": []
+    },
+    "LON": {
+      "name": "לונדון",
+      "country": "GB",
+      "abroad": true,
+      "transfer_min": 75,
+      "local_transport_pp_per_day": 70,
+      "passport": {
+        "type": "valid_through_stay",
+        "note": "בבריטניה הדרכון חייב להיות תקף עד סוף השהות"
+      },
+      "documents": [
+        "DOC-UK-ETA"
+      ]
+    }
+  },
+  "documents": {
+    "DOC-UK-ETA": {
+      "name": "אישור כניסה אלקטרוני לבריטניה (ETA)",
+      "fee_pp_ils": 75,
+      "per_traveler": true,
+      "note": "נדרש לכל מטייל ישראלי שנכנס לבריטניה. מוגש מראש, לכל מטייל בנפרד"
+    }
+  },
+  "step_rule": "steps = מספר המדרגות שצריך לעלות כדי להגיע למקום (בכניסה ובדרך לחדר או לאולם). למטייל עם max_steps אסור מקום עם steps גדול ממנו."
+}

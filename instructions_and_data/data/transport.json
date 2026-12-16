@@ -1,0 +1,280 @@
+[
+  {
+    "id": "T-ETH-F1",
+    "direction": "outbound",
+    "city": "ETH",
+    "to": "ETH",
+    "mode": "flight",
+    "depart": "07:30",
+    "arrive": "08:25",
+    "price_pp": 280,
+    "days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "name": "טיסה פנימית תל אביב לאילת (בוקר)",
+    "from": "TLV"
+  },
+  {
+    "id": "T-ETH-F2",
+    "direction": "outbound",
+    "city": "ETH",
+    "to": "ETH",
+    "mode": "flight",
+    "depart": "17:30",
+    "arrive": "18:25",
+    "price_pp": 280,
+    "days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu"
+    ],
+    "name": "טיסה פנימית תל אביב לאילת (ערב)",
+    "from": "TLV"
+  },
+  {
+    "id": "T-ETH-B1",
+    "direction": "outbound",
+    "city": "ETH",
+    "to": "ETH",
+    "mode": "bus",
+    "depart": "08:00",
+    "arrive": "13:00",
+    "price_pp": 120,
+    "days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "name": "אוטובוס תל אביב לאילת",
+    "from": "TLV"
+  },
+  {
+    "id": "T-ETH-R1",
+    "direction": "return",
+    "city": "ETH",
+    "to": "TLV",
+    "mode": "flight",
+    "depart": "12:30",
+    "arrive": "13:25",
+    "price_pp": 280,
+    "days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "name": "טיסה פנימית אילת לתל אביב (צהריים)",
+    "from": "ETH"
+  },
+  {
+    "id": "T-ETH-R2",
+    "direction": "return",
+    "city": "ETH",
+    "to": "TLV",
+    "mode": "flight",
+    "depart": "19:30",
+    "arrive": "20:25",
+    "price_pp": 280,
+    "days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu"
+    ],
+    "name": "טיסה פנימית אילת לתל אביב (ערב)",
+    "from": "ETH"
+  },
+  {
+    "id": "T-ETH-B2",
+    "direction": "return",
+    "city": "ETH",
+    "to": "TLV",
+    "mode": "bus",
+    "depart": "09:00",
+    "arrive": "14:00",
+    "price_pp": 120,
+    "days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "name": "אוטובוס אילת לתל אביב",
+    "from": "ETH"
+  },
+  {
+    "id": "T-ATH-F1",
+    "direction": "outbound",
+    "city": "ATH",
+    "to": "ATH",
+    "mode": "flight",
+    "depart": "06:30",
+    "arrive": "09:15",
+    "price_pp": 650,
+    "days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "name": "טיסה לאתונה (בוקר)",
+    "from": "TLV"
+  },
+  {
+    "id": "T-ATH-F2",
+    "direction": "outbound",
+    "city": "ATH",
+    "to": "ATH",
+    "mode": "flight",
+    "depart": "14:00",
+    "arrive": "16:45",
+    "price_pp": 700,
+    "days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "name": "טיסה לאתונה (אחה\"צ)",
+    "from": "TLV"
+  },
+  {
+    "id": "T-ATH-R1",
+    "direction": "return",
+    "city": "ATH",
+    "to": "TLV",
+    "mode": "flight",
+    "depart": "10:30",
+    "arrive": "13:15",
+    "price_pp": 650,
+    "days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "name": "טיסה מאתונה (בוקר)",
+    "from": "ATH"
+  },
+  {
+    "id": "T-ATH-R2",
+    "direction": "return",
+    "city": "ATH",
+    "to": "TLV",
+    "mode": "flight",
+    "depart": "19:30",
+    "arrive": "22:15",
+    "price_pp": 700,
+    "days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "name": "טיסה מאתונה (ערב)",
+    "from": "ATH"
+  },
+  {
+    "id": "T-LON-F1",
+    "direction": "outbound",
+    "city": "LON",
+    "to": "LON",
+    "mode": "flight",
+    "depart": "07:00",
+    "arrive": "10:30",
+    "price_pp": 1450,
+    "days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "name": "טיסה ללונדון (בוקר)",
+    "from": "TLV"
+  },
+  {
+    "id": "T-LON-F2",
+    "direction": "outbound",
+    "city": "LON",
+    "to": "LON",
+    "mode": "flight",
+    "depart": "13:30",
+    "arrive": "17:00",
+    "price_pp": 1350,
+    "days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "name": "טיסה ללונדון (אחה\"צ)",
+    "from": "TLV"
+  },
+  {
+    "id": "T-LON-R1",
+    "direction": "return",
+    "city": "LON",
+    "to": "TLV",
+    "mode": "flight",
+    "depart": "11:00",
+    "arrive": "16:30",
+    "price_pp": 1450,
+    "days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "name": "טיסה מלונדון (בוקר)",
+    "from": "LON"
+  },
+  {
+    "id": "T-LON-R2",
+    "direction": "return",
+    "city": "LON",
+    "to": "TLV",
+    "mode": "flight",
+    "depart": "17:30",
+    "arrive": "23:00",
+    "price_pp": 1350,
+    "days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "name": "טיסה מלונדון (ערב)",
+    "from": "LON"
+  }
+]

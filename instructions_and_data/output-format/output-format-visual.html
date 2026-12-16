@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>מבנה הקובץ שהצוות מחזיר | The Trip Quest</title>
+<style>
+:root{
+  --surface:#FFFFFF; --surface-raised:#F6F7FB; --surface-soft:#FEE8EC; --surface-mint:#E3FBF7;
+  --text:#252C52; --text-muted:#4B5176; --text-on-navy:#FFFFFF;
+  --border:#8A8FA8; --border-soft:#DDE0EC;
+  --navy:#252C52; --pink:#F494A9; --mint:#ACF7EC;
+  --code-bg:#EEF0F7; --code-text:#252C52; --chip-bg:#EEF0F7;
+  --req-bg:#ACF7EC; --req-text:#252C52; --opt-bg:#EEF0F7; --opt-text:#4B5176;
+  --focus:#252C52; --footer-bg:#252C52; --footer-text:#FFFFFF; --footer-accent:#ACF7EC; --footer-code:#0F1229;
+  --seg1:#252C52; --seg1-text:#FFFFFF; --seg2:#F494A9; --seg2-text:#252C52; --seg3:#ACF7EC; --seg3-text:#252C52;
+  --a-propose:#252C52; --a-veto:#B3261E; --a-revise:#8A5300; --a-approve:#1A7F4B; --a-escalate:#6B3FA0; --a-text:#FFFFFF;
+  --hero-bg:#252C52; --hero-text:#FFFFFF; --hero-accent:#ACF7EC;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px; --space-12:48px;
+  --fs-xs:.8125rem; --fs-sm:.9375rem; --fs-base:1.0625rem; --fs-lg:1.25rem; --fs-xl:1.625rem; --fs-2xl:2.25rem;
+  --radius-sm:6px; --radius:12px; --radius-lg:20px; --radius-full:999px;
+  --shadow:0 2px 10px rgb(37 44 82 / .08);
+  --shadow-pop:0 8px 24px rgb(37 44 82 / .2); --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+}
+@media screen and (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --surface:#151934; --surface-raised:#1E2347; --surface-soft:#2D2446; --surface-mint:#173A44;
+    --text:#EEF0FA; --text-muted:#AEB3D1; --border:#6C739A; --border-soft:#333A66;
+    --code-bg:#0F1229; --code-text:#EEF0FA; --chip-bg:#2A3160;
+    --req-bg:#ACF7EC; --req-text:#252C52; --opt-bg:#2A3160; --opt-text:#C9CDE6; --focus:#ACF7EC;
+    --seg1:#8E9AE8; --seg1-text:#151934; --seg2:#F494A9; --seg2-text:#151934; --seg3:#ACF7EC; --seg3-text:#151934;
+    --a-propose:#AEB8F5; --a-veto:#FF9C93; --a-revise:#F2B35A; --a-approve:#7DDBA3; --a-escalate:#C6A8F5; --a-text:#151934;
+    --hero-bg:#1E2347; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --surface:#151934; --surface-raised:#1E2347; --surface-soft:#2D2446; --surface-mint:#173A44;
+  --text:#EEF0FA; --text-muted:#AEB3D1; --border:#6C739A; --border-soft:#333A66;
+  --code-bg:#0F1229; --code-text:#EEF0FA; --chip-bg:#2A3160;
+  --opt-bg:#2A3160; --opt-text:#C9CDE6; --focus:#ACF7EC;
+  --seg1:#8E9AE8; --seg1-text:#151934; --seg2:#F494A9; --seg2-text:#151934; --seg3:#ACF7EC; --seg3-text:#151934;
+  --a-propose:#AEB8F5; --a-veto:#FF9C93; --a-revise:#F2B35A; --a-approve:#7DDBA3; --a-escalate:#C6A8F5; --a-text:#151934;
+  --hero-bg:#1E2347; --shadow:none;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--surface);color:var(--text);font-family:"Heebo","Rubik","Assistant",-apple-system,"Segoe UI",Arial,sans-serif;font-size:var(--fs-base);line-height:1.7;letter-spacing:normal}
+img,svg,pre{max-width:100%}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1040px;margin-inline:auto;padding-inline:var(--space-4)}
+h1,h2,h3,h4{line-height:1.3;margin:0}
+p{margin:0 0 var(--space-3)}
+.skip{position:absolute;inset-inline-start:var(--space-2);inset-block-start:-100px;background:var(--surface);color:var(--text);padding:var(--space-2) var(--space-4);border:2px solid var(--text);border-radius:var(--radius-sm);z-index:9}
+.skip:focus{inset-block-start:var(--space-2)}
+
+
+/* avatar bot */
+:root{--soft-face:#FEE8EC;--surface-fixed-white:#FFFFFF}
+.bot{background:var(--surface-soft);border-block-end:1px solid var(--border-soft);padding-block:var(--space-4)}
+.bot-in{display:flex;gap:var(--space-4);align-items:flex-start}
+.avatar{flex:none;width:64px;height:64px;border-radius:50%;border:3px solid var(--navy);overflow:hidden;background:var(--mint)}
+.avatar svg{display:block;width:100%;height:100%}
+.bubble{position:relative;flex:1;min-width:0;max-width:560px;background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:var(--space-3) var(--space-4)}
+.bubble::before{content:"";position:absolute;inset-inline-start:-9px;inset-block-start:20px;width:14px;height:14px;background:var(--surface);border-inline-start:2px solid var(--border);border-block-end:2px solid var(--border);transform:rotate(45deg)}
+[dir="rtl"] .bubble::before{transform:rotate(-45deg)}
+.bubble label{display:block;font-weight:700;margin-block-end:var(--space-2)}
+.cb{position:relative}
+.cb input{width:100%;font:inherit;font-size:var(--fs-base);color:var(--text);background:var(--surface);border:2px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);min-height:44px}
+.cb input::placeholder{color:var(--text-muted);opacity:1}
+.cb ul{position:absolute;inset-inline:0;z-index:5;margin:var(--space-1) 0 0;padding:var(--space-1);list-style:none;background:var(--surface);border:2px solid var(--border);border-radius:var(--radius-sm);max-height:15rem;overflow-y:auto;box-shadow:var(--shadow-pop)}
+.cb li{padding:var(--space-2) var(--space-3);border-radius:var(--radius-sm);cursor:pointer;display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;min-height:44px}
+.cb li[aria-selected="true"],.cb li:hover{background:var(--chip-bg);outline:2px solid var(--focus);outline-offset:-2px}
+.cb li .k{border:0;background:transparent;padding:0;font-size:var(--fs-sm)}
+.cb li small{color:var(--text-muted)}
+.reply{margin:var(--space-2) 0 0;font-weight:700}
+.reply:empty{margin:0}
+.flash{animation:flash 2.4s ease-out}
+@keyframes flash{0%,60%{outline:4px solid var(--pink);outline-offset:4px;background:var(--surface-soft)}100%{outline:4px solid transparent;outline-offset:4px}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none;outline:4px solid var(--pink);outline-offset:4px;background:var(--surface-soft)}}
+.card:target{outline:3px solid var(--pink);outline-offset:3px}
+.fcards{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.fcards .card{scroll-margin-block-start:var(--space-4)}
+.fcards .k.big{margin-block-end:var(--space-2)}
+.fcards p{margin-block-end:0}
+.fcards .gloss{margin-block-start:var(--space-3);background:var(--surface-mint);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);color:var(--text);font-size:var(--fs-sm)}
+@media (max-width:520px){.bot-in{gap:var(--space-3)}.avatar{width:48px;height:48px}.bubble::before{inset-block-start:14px}}
+
+
+/* avatar reactions */
+.avatar-svg .av-head{--tilt:6deg;transform-box:view-box;transform-origin:128px 172px}
+[dir="rtl"] .avatar-svg .av-head{--tilt:-6deg}
+.avatar-svg .av-eyes{transform-box:fill-box;transform-origin:center}
+.dots{display:none;gap:var(--space-1);align-items:center;margin-block-start:var(--space-1);min-height:1.2rem}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--text-muted)}
+.bot.is-typing .dots{display:inline-flex}
+.bot.is-typing .reply{display:none}
+.bot.is-typing .avatar{border-color:var(--pink);outline:3px solid var(--pink);outline-offset:2px}
+.bot.is-happy .avatar{outline:3px solid var(--a-approve);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+  .bot.is-typing .av-head{animation:av-bob .9s ease-in-out infinite}
+  .bot.is-typing .av-eyes{animation:av-blink 2s ease-in-out infinite}
+  .bot.is-typing .dots i{animation:av-dot 1s ease-in-out infinite}
+  .bot.is-typing .dots i:nth-child(2){animation-delay:.15s}
+  .bot.is-typing .dots i:nth-child(3){animation-delay:.3s}
+  .bot.is-happy .avatar{animation:av-hop .6s ease-out 2}
+  .bot.is-happy .av-head{animation:av-nod .6s ease-in-out 2}
+}
+@keyframes av-bob{0%,100%{transform:rotate(var(--tilt)) translateY(0)}50%{transform:rotate(var(--tilt)) translateY(-4px)}}
+@keyframes av-blink{0%,40%,100%{transform:scaleY(1)}46%,52%{transform:scaleY(.1)}}
+@keyframes av-dot{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+@keyframes av-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-8px)}}
+@keyframes av-nod{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg) translateY(4px)}}
+
+.dgbar{display:flex;gap:var(--space-2);margin-block-end:var(--space-3)}
+.dgb{font:inherit;font-size:var(--fs-sm);font-weight:700;padding:var(--space-1) var(--space-3);border-radius:999px;border:1px solid var(--border);background:var(--surface-raised);color:var(--text);cursor:pointer}
+.dgb:hover{background:var(--surface-soft)}
+.dgb:focus-visible,.dgd>summary:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.dgd>summary{list-style:none;cursor:pointer;position:relative}
+.dgd>summary::-webkit-details-marker{display:none}
+.dgd>summary .nd{padding-inline-end:calc(var(--space-3) + 1.4rem)}
+.dgd>summary::after{content:"▾";position:absolute;inset-inline-end:var(--space-3);inset-block-start:50%;transform:translateY(-50%);color:var(--pink);font-size:1.1rem;transition:transform .15s}
+.dgd:not([open])>summary::after{transform:translateY(-50%) rotate(90deg)}
+@media print{.dgbar{display:none}}
+/* submission diagram */
+.dg ul{list-style:none;margin:0;padding:0;padding-inline-start:var(--space-6);border-inline-start:3px solid var(--pink)}
+.dg>ul{padding-inline-start:0;border:0}
+.dg li{position:relative;margin-block:var(--space-2)}
+.dg ul ul>li::before{content:"";position:absolute;inset-inline-start:calc(-1 * var(--space-6) - 3px);inset-block-start:22px;width:var(--space-4);height:3px;background:var(--pink)}
+.nd{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;background:var(--surface-raised);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);color:var(--text);text-decoration:none;font-size:var(--fs-sm);min-height:44px}
+a.nd{border-color:var(--border)}
+a.nd:hover{background:var(--surface-soft)}
+.nd .d{color:var(--text-muted);flex:1 1 14rem}
+.nd.dir{background:var(--surface-mint);border-color:var(--border)}
+.k.dir{background:var(--navy);color:var(--text-on-navy);border-color:var(--navy);font-weight:700}
+.bdg{font-size:var(--fs-xs);font-weight:700;border-radius:var(--radius-full);padding:0 var(--space-3);white-space:nowrap}
+.bdg.auto{background:var(--mint);color:var(--navy)}
+.bdg.read{background:var(--chip-bg);color:var(--text);border:1px solid var(--border)}
+.scn{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;font-size:var(--fs-sm)}
+.scn b{min-width:9rem}
+.fcards .meta{margin-block-end:var(--space-2);direction:ltr;text-align:start;unicode-bidi:isolate;font-family:var(--mono);font-size:var(--fs-xs)}
+
+.stops a,.lead a,.hint a{color:var(--text);text-underline-offset:3px;font-weight:600}
+/* hub and pages */
+.js .page{display:none}.js .page.on{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tiles{list-style:none;margin:0;padding:0;padding-block:var(--space-8);display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.tile{display:block;height:100%;background:var(--surface-raised);border:2px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-6);color:var(--text);text-decoration:none;transition:transform .15s ease-out,border-color .15s,box-shadow .15s}
+.tile:hover{border-color:var(--pink);box-shadow:var(--shadow-pop);transform:translateY(-2px)}
+.tile .tn{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:var(--pink);color:var(--navy);font-weight:800;font-size:var(--fs-lg);margin-block-end:var(--space-3)}
+.tile h2{font-size:var(--fs-lg);margin-block-end:var(--space-2)}
+.tile p{margin:0;color:var(--text-muted);font-size:var(--fs-sm)}
+.tile .go{display:inline-block;margin-block-start:var(--space-3);font-weight:700}
+[dir="rtl"] .back .ico{display:inline-block;transform:scaleX(-1)}
+.pagehead{padding-block-start:var(--space-4)}
+.pagetop{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;margin-block-end:var(--space-4)}
+.back{font-weight:700;color:var(--text);text-decoration:none;border:2px solid var(--border);border-radius:var(--radius-full);padding:var(--space-1) var(--space-4);font-size:var(--fs-sm)}
+.back:hover{background:var(--surface-soft)}
+.sn{display:flex;flex-wrap:wrap;gap:var(--space-2);list-style:none;margin:0;padding:0}
+.sn a{display:block;color:var(--text);text-decoration:none;border:1px solid var(--border-soft);border-radius:var(--radius-full);padding:var(--space-1) var(--space-3);font-size:var(--fs-sm)}
+.sn a:hover{background:var(--surface-soft)}
+.sn a[aria-current="page"]{background:var(--navy);color:var(--text-on-navy);border-color:var(--navy);font-weight:700}
+.gh{background:var(--surface-mint);border-inline-start:6px solid var(--mint);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);margin-block-end:var(--space-4)}
+.gh ul{list-style:none;margin:var(--space-2) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-6)}
+.gh a{color:var(--text);text-underline-offset:3px;font-weight:600}
+.gh .gd{color:var(--text-muted);font-size:var(--fs-sm)}
+h1.ph{font-size:var(--fs-2xl);margin-block-end:var(--space-2)}
+.stops{margin:0 0 var(--space-4);padding-inline-start:var(--space-6);max-width:72ch}
+.stops li{margin-block-end:var(--space-2)}
+.tbl{overflow-x:auto;max-width:100%}
+.tbl table{border-collapse:collapse;width:100%;min-width:20rem;font-size:var(--fs-sm)}
+.tbl th,.tbl td{border:1px solid var(--border);padding:var(--space-2) var(--space-3);text-align:start;vertical-align:top}
+.tbl thead th{background:var(--navy);color:var(--text-on-navy)}
+.tbl tbody th{background:var(--surface-raised);white-space:nowrap}
+@media (min-width:720px){.bot{padding-block:var(--space-2)}.bot{position:sticky;inset-block-start:0;z-index:30}}
+@media print{.js .page{display:block!important}.tiles,.pagetop{display:none}.page{break-before:page}#p-hub{break-before:auto}}
+
+/* hero */
+.hero{background:var(--hero-bg);color:var(--hero-text);padding-block:var(--space-12) var(--space-8);border-block-end:6px solid var(--pink)}
+.hero .eyebrow{color:var(--hero-accent);font-weight:700;font-size:var(--fs-sm);margin-block-end:var(--space-2)}
+.hero h1{font-size:var(--fs-2xl);margin-block-end:var(--space-3)}
+.hero p{font-size:var(--fs-lg);max-width:62ch}
+.files{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-block-start:var(--space-6)}
+.file{background:var(--surface);color:var(--text);border-radius:var(--radius);padding:var(--space-4);border-inline-start:6px solid var(--pink)}
+.file.t{border-inline-start-color:var(--mint)}
+.file b{display:block;margin-block-end:var(--space-1)}
+.file .name{display:block;font-family:var(--mono);font-size:var(--fs-sm);direction:ltr;text-align:start;unicode-bidi:isolate;overflow-wrap:anywhere;background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:var(--space-1) var(--space-2);margin-block:var(--space-2)}
+.file p{font-size:var(--fs-sm);color:var(--text-muted);margin:0}
+nav.toc{display:flex;flex-wrap:wrap;gap:var(--space-2);padding-block:var(--space-4)}
+nav.toc a{color:var(--text);border:2px solid var(--border);border-radius:var(--radius-full);padding:var(--space-1) var(--space-4);text-decoration:none;font-size:var(--fs-sm);font-weight:600}
+nav.toc a:hover{background:var(--surface-soft)}
+
+/* sections */
+section{padding-block:var(--space-8);border-block-end:1px solid var(--border-soft)}
+section>.wrap>h2{font-size:var(--fs-xl);margin-block-end:var(--space-2)}
+section>.wrap>h2 .num{display:inline-grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:var(--radius-full);background:var(--pink);color:var(--navy);font-size:var(--fs-base);margin-inline-end:var(--space-2);vertical-align:middle}
+.lead{color:var(--text-muted);max-width:68ch;margin-block-end:var(--space-6)}
+h3{font-size:var(--fs-lg)}
+.grid{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{background:var(--surface-raised);border:1px solid var(--border-soft);border-radius:var(--radius);padding:var(--space-4);box-shadow:var(--shadow);break-inside:avoid}
+.card.wide{grid-column:1/-1}
+.card-head{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-block-end:var(--space-2)}
+.card-head h3{margin-inline-end:auto}
+.card p{font-size:var(--fs-sm);color:var(--text-muted);margin-block-end:var(--space-3)}
+.fields{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0;padding:0;list-style:none}
+
+/* chips */
+.k{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:var(--mono);font-size:var(--fs-xs);line-height:1.5;background:var(--chip-bg);color:var(--text);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:0 var(--space-2);white-space:nowrap}
+.k.big{font-size:var(--fs-sm);padding:var(--space-1) var(--space-2)}
+.mark{font-size:var(--fs-xs);font-weight:700;border-radius:var(--radius-full);padding:0 var(--space-3);white-space:nowrap}
+.mark.req{background:var(--req-bg);color:var(--req-text)}
+.mark.req::before{content:"\2605\00a0"}
+.mark.opt{background:var(--opt-bg);color:var(--opt-text);border:1px dashed var(--border)}
+.mark.opt::before{content:"\25CB\00a0"}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.fold-h{margin-block:var(--space-6) var(--space-3)}
+.folds{margin:0;padding-inline-start:var(--space-6);display:grid;gap:var(--space-3);line-height:1.7}
+.folds li::marker{font-weight:700;color:var(--pink)}
+.folds .k{unicode-bidi:isolate}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{margin-block-start:var(--space-2);padding-inline-start:var(--space-4);border-inline-start:2px solid var(--pink)}
+.tree li{margin-block:var(--space-2);font-size:var(--fs-sm);color:var(--text-muted)}
+.tree li>.k{margin-inline-end:var(--space-2)}
+.hint.demo{border-inline-start:6px solid var(--pink);font-weight:600}
+.hint{background:var(--surface-soft);border-radius:var(--radius);padding:var(--space-3) var(--space-4);font-size:var(--fs-sm);margin-block-start:var(--space-4)}
+
+/* code + details */
+details{margin-block-start:var(--space-3)}
+summary{cursor:pointer;font-size:var(--fs-sm);font-weight:700;color:var(--text);padding:var(--space-1) 0;list-style-position:inside}
+summary .k{margin-inline-start:var(--space-1)}
+pre.code{direction:ltr;text-align:start;unicode-bidi:isolate;margin:var(--space-2) 0 0;background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);font-family:var(--mono);font-size:var(--fs-xs);line-height:1.6;overflow-x:auto;max-height:26rem;border:1px solid var(--border-soft)}
+
+/* live example */
+.block{margin-block-end:var(--space-8)}
+.block>h3{margin-block-end:var(--space-3)}
+.pill{display:inline-block;border-radius:var(--radius-full);padding:0 var(--space-3);font-size:var(--fs-xs);font-weight:700;background:var(--mint);color:var(--navy)}
+.pill.warn{background:var(--surface-soft);color:var(--text);border:1px solid var(--border)}
+.pill.all{background:var(--chip-bg);color:var(--text);border:1px solid var(--border-soft)}
+.who{display:inline-flex;flex-wrap:wrap;gap:var(--space-1)}
+.meta{color:var(--text-muted);font-size:var(--fs-sm)}
+.route{font-weight:700;font-size:var(--fs-lg)}
+.rooms{margin:var(--space-3) 0 0;padding:0;list-style:none;display:grid;gap:var(--space-2)}
+.rooms li{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);font-size:var(--fs-sm)}
+.day{margin-block-end:var(--space-4)}
+.day h4{font-size:var(--fs-base);margin-block-end:var(--space-2)}
+.tl{list-style:none;margin:0;padding:0;padding-inline-start:var(--space-4);border-inline-start:3px solid var(--navy)}
+.tl>li{position:relative;margin-block-end:var(--space-3);background:var(--surface-raised);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);break-inside:avoid}
+.tl>li::before{content:"";position:absolute;inset-inline-start:calc(-1 * var(--space-4) - 9px);inset-block-start:var(--space-4);width:12px;height:12px;border-radius:50%;background:var(--pink);border:2px solid var(--navy)}
+.tl .time{font-family:var(--mono);font-weight:700;font-size:var(--fs-sm);direction:ltr;unicode-bidi:isolate;display:inline-block;margin-inline:var(--space-2)}
+.tl .what{font-weight:600}
+.tl .row2{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-block-start:var(--space-1);font-size:var(--fs-sm);color:var(--text-muted)}
+.trade{border-inline-start:6px solid var(--pink)}
+.trade dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:var(--space-1) var(--space-3);font-size:var(--fs-sm)}
+.trade dt{font-weight:700}.trade dd{margin:0}
+
+/* budget */
+.bar-label{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--space-2);font-size:var(--fs-sm);font-weight:700;margin-block-end:var(--space-2)}
+.bar{display:flex;height:3.25rem;border:2px solid var(--text);border-radius:var(--radius-sm);overflow:hidden;background:repeating-linear-gradient(135deg,var(--surface) 0 8px,var(--border-soft) 8px 10px)}
+.seg{display:grid;place-items:center;font-size:var(--fs-xs);font-weight:700;min-width:0;overflow:hidden;white-space:nowrap}
+.seg+.seg{border-inline-start:2px solid var(--text)}
+.s1{background:var(--seg1);color:var(--seg1-text)}.s2{background:var(--seg2);color:var(--seg2-text)}.s3{background:var(--seg3);color:var(--seg3-text)}
+.legend{display:grid;gap:var(--space-2);margin:var(--space-4) 0 0;padding:0;list-style:none;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.legend li{display:flex;gap:var(--space-2);align-items:center;font-size:var(--fs-sm)}
+.sw{width:1rem;height:1rem;border-radius:3px;border:2px solid var(--text);flex:none}
+.free{background:repeating-linear-gradient(135deg,var(--surface) 0 3px,var(--border) 3px 5px)}
+
+/* infeasible flow */
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:0;max-width:760px}
+.step{position:relative;background:var(--surface-raised);border:2px solid var(--border);border-radius:var(--radius);padding:var(--space-4)}
+.step:not(:last-child){margin-block-end:var(--space-8)}
+.step:not(:last-child)::after{content:"\2193";position:absolute;inset-inline:0;text-align:center;inset-block-end:calc(-1 * var(--space-8) + 2px);font-size:1.5rem;line-height:var(--space-8);color:var(--text);font-weight:700}
+.step h3{display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap;margin-block-end:var(--space-2);font-size:var(--fs-base)}
+.step p{font-size:var(--fs-sm);color:var(--text-muted);margin-block-end:var(--space-2)}
+.step.bad{border-color:var(--a-veto);background:var(--surface-soft)}
+.alts{display:grid;gap:var(--space-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-block-start:var(--space-3)}
+.alt{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-3);font-size:var(--fs-sm)}
+.alt h4{font-size:var(--fs-base);margin-block-end:var(--space-1)}
+.relax{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--space-2);margin:var(--space-3) 0 0;padding:0;list-style:none}
+.relax li{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);font-size:var(--fs-sm)}
+
+/* trace */
+.rnd{margin:var(--space-6) 0 var(--space-3);font-weight:700;font-size:var(--fs-sm);color:var(--text-muted)}
+.rnd span{background:var(--chip-bg);border:1px solid var(--border-soft);border-radius:var(--radius-full);padding:var(--space-1) var(--space-3)}
+.ev{list-style:none;margin:0;padding:0;padding-inline-start:var(--space-6);border-inline-start:3px solid var(--border)}
+.ev>li{position:relative;margin-block-end:var(--space-3);background:var(--surface-raised);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);break-inside:avoid}
+.ev>li::before{content:attr(data-step);position:absolute;inset-inline-start:calc(-1 * var(--space-6) - 14px);inset-block-start:var(--space-3);width:26px;height:26px;border-radius:50%;background:var(--surface);border:2px solid var(--text);font-size:var(--fs-xs);font-weight:700;display:grid;place-items:center;line-height:1}
+.ev .top{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-block-end:var(--space-1)}
+.act{display:inline-flex;gap:var(--space-1);align-items:center;border-radius:var(--radius-full);padding:0 var(--space-3);font-size:var(--fs-xs);font-weight:700;color:var(--a-text)}
+.act.propose{background:var(--a-propose)}.act.veto{background:var(--a-veto)}.act.revise{background:var(--a-revise)}.act.approve{background:var(--a-approve)}.act.escalate{background:var(--a-escalate)}
+.ev .agent{font-weight:700}
+.ev .sum{margin:0;font-size:var(--fs-sm)}
+.max3{background:var(--surface-mint);border-inline-start:6px solid var(--mint);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);margin-block-start:var(--space-6);font-weight:600}
+.keys{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0 0 var(--space-4);padding:0;list-style:none}
+
+footer{background:var(--footer-bg);color:var(--footer-text);padding-block:var(--space-8);margin-block-start:var(--space-8)}
+footer .warn{font-size:var(--fs-lg);font-weight:700;color:var(--footer-accent);max-width:60ch}
+footer code{display:block;direction:ltr;text-align:start;unicode-bidi:isolate;background:var(--footer-code);color:var(--footer-text);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);font-family:var(--mono);font-size:var(--fs-sm);overflow-x:auto;margin-block:var(--space-3)}
+footer p{max-width:68ch}
+
+@media (min-width:720px){
+  .wrap{padding-inline:var(--space-8)}
+  .hero h1{font-size:2.75rem}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media print{
+  body{font-size:11pt;background:white;color:black}
+  .hero,footer{background:white!important;color:black!important;border:2px solid var(--navy)}
+  .hero p,.hero .eyebrow,footer .warn{color:black!important}
+  nav.toc,.skip,.bot{display:none}
+  .nd,.k.dir,.bdg{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  section{break-inside:auto;padding-block:var(--space-4)}
+  .card,.step,.ev>li,.tl>li,.day{break-inside:avoid}
+  pre.code{max-height:none;overflow:visible;white-space:pre-wrap}
+  .bar,.seg,.act,.mark,.pill,.sw{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  footer code{background:var(--code-bg);color:black}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+
+<div class="bot" role="region" aria-label="עוזר חיפוש קבצים"><div class="wrap bot-in">
+  <div class="avatar"><svg class="avatar-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="64" height="64" aria-hidden="true" focusable="false">
+  <style>
+    svg.avatar-svg .av-navy{fill:var(--navy)}
+    svg.avatar-svg .av-pink{fill:var(--pink)}
+    svg.avatar-svg .av-mint{fill:var(--mint)}
+    svg.avatar-svg .av-face{fill:var(--soft-face)}
+    svg.avatar-svg .av-white{fill:var(--surface-fixed-white)}
+    svg.avatar-svg .av-line{fill:none;stroke:var(--navy);stroke-width:5;stroke-linecap:round}
+  </style>
+  <defs><clipPath id="av-disc"><circle cx="128" cy="128" r="120"/></clipPath></defs>
+  <circle class="av-mint" cx="128" cy="128" r="120"/>
+  <g clip-path="url(#av-disc)">
+    
+    <path class="av-navy" d="M20 262 C20 196 68 174 128 174 C188 174 236 196 236 262 Z"/>
+    
+    <g class="av-pink">
+      <rect x="50" y="198" width="38" height="8" rx="4" transform="rotate(-22 69 202)"/>
+      <rect x="46" y="214" width="38" height="8" rx="4" transform="rotate(-22 65 218)"/>
+      <rect x="168" y="198" width="38" height="8" rx="4" transform="rotate(22 187 202)"/>
+      <rect x="172" y="214" width="38" height="8" rx="4" transform="rotate(22 191 218)"/>
+    </g>
+    
+    <rect class="av-face" x="112" y="148" width="32" height="34" rx="10"/>
+    
+    <path class="av-white" d="M100 176 L128 224 L156 176 L142 170 L128 186 L114 170 Z"/>
+    
+    <path class="av-pink" d="M120 186 H136 L132 196 L138 236 L128 244 L118 236 L124 196 Z"/>
+  </g>
+  
+  <g class="av-head">
+  <circle class="av-face" cx="128" cy="116" r="44"/>
+  <circle class="av-pink" cx="98" cy="136" r="7" opacity=".6"/>
+  <circle class="av-pink" cx="158" cy="136" r="7" opacity=".6"/>
+  <g class="av-eyes"><circle class="av-navy" cx="110" cy="126" r="5"/>
+  <circle class="av-navy" cx="146" cy="126" r="5"/></g>
+  <path class="av-line" d="M108 142 Q128 162 148 142"/>
+  
+  <path class="av-navy" d="M76 100 C76 62 98 46 128 46 C158 46 180 62 180 100 Z"/>
+  <rect class="av-pink" x="76" y="88" width="104" height="9"/>
+  <path class="av-navy" d="M84 98 H172 Q172 114 128 114 Q84 114 84 98 Z"/>
+  
+  <path class="av-pink" d="M117 68 L93 59 L98 68 L93 77 Z"/>
+  <path class="av-pink" d="M139 68 L163 59 L158 68 L163 77 Z"/>
+  <circle class="av-white" cx="128" cy="68" r="11"/>
+  <circle class="av-navy" cx="128" cy="68" r="4"/>
+  </g>
+</svg>
+</div>
+  <div class="bubble">
+    <label for="cb-in">רוצה להבין מה הקובץ עושה? חפש אותו כאן</label>
+    <div class="cb">
+      <input id="cb-in" type="text" role="combobox" aria-expanded="false" aria-controls="cb-list" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" dir="auto" placeholder="לחצו, או הקלידו שם קובץ">
+      <ul id="cb-list" role="listbox" aria-label="קבצים" hidden></ul>
+    </div>
+    <p class="reply" id="cb-reply" role="status" aria-live="polite"></p>
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+</div></div>
+
+
+<main id="main">
+<div class="page" id="p-hub" data-route="hub" data-title="מה צריך להגיש?">
+<header class="hero"><div class="wrap">
+    <div class="eyebrow">The Trip Quest · מדריך חזותי לפורמט הפלט</div>
+    <h1>מה צריך להגיש?</h1>
+    <p>מדריך קצר למה שהצוות שלכם מגיש ולפורמט הקבצים שהוא מחזיר. בחרו נושא.</p>
+</div></header>
+<div class="wrap"><nav aria-label="נושאי המדריך"><ul class="tiles">
+<li><a class="tile" href="#/submit"><span class="tn" aria-hidden="true">1</span><h2>מה מגישים</h2><p>ריפו ציבורי אחד: התיקיות, הקבצים ומה נבדק</p><span class="go">פתיחה <span class="ico" aria-hidden="true">&#x2190;</span></span></a></li>
+<li><a class="tile" href="#/plan"><span class="tn" aria-hidden="true">2</span><h2>התוכנית</h2><p>מבנה קובץ ה-trip_plan: הבלוקים והשדות</p><span class="go">פתיחה <span class="ico" aria-hidden="true">&#x2190;</span></span></a></li>
+<li><a class="tile" href="#/budget"><span class="tn" aria-hidden="true">3</span><h2>ניהול התקציב</h2><p>מה נספר בעלות ואיך הסכום נבדק</p><span class="go">פתיחה <span class="ico" aria-hidden="true">&#x2190;</span></span></a></li>
+<li><a class="tile" href="#/human"><span class="tn" aria-hidden="true">4</span><h2>מתי לערב human in the loop</h2><p>מתי עוצרים ופונים לאדם במקום לנחש</p><span class="go">פתיחה <span class="ico" aria-hidden="true">&#x2190;</span></span></a></li>
+<li><a class="tile" href="#/example"><span class="tn" aria-hidden="true">5</span><h2>צפה בדוגמה</h2><p>תוכנית ויומן ריצה אמיתיים, בשפה אנושית</p><span class="go">פתיחה <span class="ico" aria-hidden="true">&#x2190;</span></span></a></li>
+<li><a class="tile" href="#/files"><span class="tn" aria-hidden="true">6</span><h2>מדריך הקבצים</h2><p>מה כל קובץ בתיקייה ואם צריך לפתוח אותו</p><span class="go">פתיחה <span class="ico" aria-hidden="true">&#x2190;</span></span></a></li>
+</ul></nav></div>
+</div>
+
+<div class="page" id="p-submit" data-route="submit" data-title="מה מגישים">
+<div class="wrap pagehead"><div class="pagetop" data-top></div><aside class="gh" aria-label="קישורים ל-GitHub"><b>הקבצים הרלוונטיים ב-GitHub:</b><ul><li><a href="https://github.com/liraz-place-il/QuestAcademy-Agents/tree/main/your_solution" target="_blank" rel="noopener"><span class="k" dir="ltr">your_solution/</span> <span class="sr">(נפתח בטאב חדש)</span></a></li><li><a href="https://github.com/liraz-place-il/QuestAcademy-Agents/blob/main/README.md" target="_blank" rel="noopener"><span class="k" dir="ltr">README.md</span> <span class="sr">(נפתח בטאב חדש)</span></a><span class="gd"> README של התבנית</span></li></ul></aside><h1 class="ph" tabindex="-1">מה מגישים</h1></div>
+<section id="howto" aria-labelledby="h-howto"><div class="wrap">
+  <h2 id="h-howto">איך מגישים?</h2>
+  <p class="lead">כדי להגיש את המשימה, ממלאים את טופס ההגשה (נפתח בטאב נפרד) ומצרפים קישור אחד לריפו GitHub. הריפו חייב להיות ציבורי (Public), ולכן בלי פרטים אישיים ובלי מפתחות בקבצים. מתחילים משכפול (clone) של ריפו התבנית שנספק, ומעלים עם git (commit ו-push). ב-README של התבנית יש מדריך קצר. בריפו:</p>
+  <ol class="stops num-list">
+    <li><b>README:</b> מה בניתם, באיזה כלי, איך מריצים (3 עד 5 שורות).</li>
+    <li><b>שלב 1:</b> הפרומפט של הסוכן היחיד ויומן הכשלים.</li>
+    <li><b>שלב 2:</b> דיאגרמת הצוות וטבלת התפקידים עם הנימוקים.</li>
+    <li><b>שלב 3:</b> הגדרת כל סוכן ובדיקה בודדת (קלט ופלט) לכל אחד.</li>
+    <li><b>שלב 4:</b> הגדרת סוכן הנסיעות, תרשים זרימה וכללי עצירה, פסילה ופנייה לאדם.</li>
+    <li><b>תוצרי ריצה:</b> לכל אחד מארבעת התרחישים, קובץ trip_plan ויומן ריצה בפורמט הנדרש.</li>
+    <li><b>כל תיקיית הפרויקט שכתבתם</b> בתיקיית <span class="k" dir="ltr">your_solution/yourProjectCode</span>, עם README שמסביר איך מריצים וקובץ <span class="k" dir="ltr">env.example</span> בלי ערכים. לא מעלים: <span class="k" dir="ltr">.env</span> אמיתי, <span class="k" dir="ltr">node_modules</span> ו-<span class="k" dir="ltr">venv</span>.</li>
+  </ol>
+</div></section>
+<section id="outfiles" aria-label="שני קבצי הפלט"><div class="wrap">
+  <div class="files">
+      <div class="file"><b>התוכנית: 4 קבצים ל-4 תרחישים</b><span class="name">outputs/trip_plan_&lt;תרחיש&gt;.json</span><p>מה הוחלט: יעד, טיסות, מלונות, פעילויות, תקציב. לדוגמה, לתרחיש 2: trip_plan_s2.json</p></div>
+      <div class="file t"><b>יומן הריצה: 4 קבצים ל-4 תרחישים</b><span class="name">outputs/trace_&lt;תרחיש&gt;.json</span><p>איך הסוכנים הגיעו להחלטה: מי הציע, מי התנגד, מי תיקן.</p></div>
+  </div>
+</div></section>
+<section id="submit" aria-labelledby="h-submit"><div class="wrap">
+  <h2 id="h-submit">כך צריך להיראות ה-git שאתם מצרפים</h2>
+  <p class="lead">כל שורה היא קובץ או תיקייה. מה שמסומן בתג "נבדק אוטומטית" נבדק בבודק העצמי, והשאר נבדק בקריאה. לחיצה על קובץ מובילה להסבר עליו במדריך הקבצים.</p>
+  <div class="dg" id="dg-root"></div>
+  <p class="hint">בתיקיות של השלבים יש קובצי תבנית לכל קובץ: ממלאים אותם.</p>
+  <h3 class="fold-h">מה כל תיקייה עושה</h3>
+  <ol class="folds">
+    <li><span class="k" dir="ltr">README.md</span> (בשורש הריפו) - הדף הראשון שרואים. מחליפים את ה-README של התבנית בקצר: מה בניתם, באיזה כלי, ואיך מריצים (3 עד 5 שורות).</li>
+    <li><span class="k" dir="ltr">your_solution/</span> - כל מה שאתם מגישים. הכול נמצא בתוך התיקייה הזאת, ולא בשורש הריפו.</li>
+    <li><span class="k" dir="ltr">your_solution/stage1-single-agent/</span> - שלב 1: הפרומפט של הסוכן היחיד (<span class="k" dir="ltr">prompt.md</span>) ויומן הכשלים שלו (<span class="k" dir="ltr">failure-log.md</span>, לפחות 3 כשלים עם ציטוט).</li>
+    <li><span class="k" dir="ltr">your_solution/stage2-team-design/</span> - שלב 2: תכנון הצוות. טבלת התפקידים והנימוקים (<span class="k" dir="ltr">roles.md</span>) ודיאגרמת הצוות (<span class="k" dir="ltr">team-diagram.md</span> או תמונה).</li>
+    <li><span class="k" dir="ltr">your_solution/stage3-agents/</span> - שלב 3: תיקייה לכל סוכן, בשם הסוכן. בכל אחת: <span class="k" dir="ltr">agent.md</span> (ההגדרה), <span class="k" dir="ltr">test_input.json</span> ו-<span class="k" dir="ltr">test_output.json</span> (בדיקה בודדת).</li>
+    <li><span class="k" dir="ltr">your_solution/stage3-agents/_example-agent/</span> - דוגמה לפורמט בלבד (סוכן מזג אוויר שהמצאנו). מעתיקים ממנה, ומוחקים או משאירים: תיקיות שמתחילות ב-<span class="k" dir="ltr">_</span> לא נספרות כסוכנים.</li>
+    <li><span class="k" dir="ltr">your_solution/stage4-travel-agent/</span> - שלב 4: סוכן הנסיעות. ההגדרה (<span class="k" dir="ltr">travel-agent.md</span>), תרשים הזרימה (<span class="k" dir="ltr">flow.md</span>) וכללי העצירה, הפסילה והפנייה לאדם (<span class="k" dir="ltr">rules.md</span>).</li>
+    <li><span class="k" dir="ltr">your_solution/outputs/</span> - התוצאות של הצוות על ארבעת התרחישים: <span class="k" dir="ltr">trip_plan_s1..s4.json</span> ו-<span class="k" dir="ltr">trace_s1..s4.json</span>, 8 קבצים. זו התיקייה היחידה שהבודק העצמי בודק אוטומטית.</li>
+    <li><span class="k" dir="ltr">your_solution/yourProjectCode/</span> - הקוד וההגדרות שכתבתם, כך שאפשר להריץ אותם. כוללת <span class="k" dir="ltr">README.md</span> (איך מריצים) ו-<span class="k" dir="ltr">.env.example</span> (שמות המפתחות בלי הערכים). בלי <span class="k" dir="ltr">.env</span> אמיתי.</li>
+  </ol>
+</div></section>
+</div>
+
+<div class="page" id="p-plan" data-route="plan" data-title="התוכנית">
+<div class="wrap pagehead"><div class="pagetop" data-top></div><aside class="gh" aria-label="קישורים ל-GitHub"><b>הקבצים הרלוונטיים ב-GitHub:</b><ul><li><a href="https://github.com/liraz-place-il/QuestAcademy-Agents/tree/main/instructions_and_data/output-format" target="_blank" rel="noopener"><span class="k" dir="ltr">instructions_and_data/output-format/</span> <span class="sr">(נפתח בטאב חדש)</span></a></li><li><a href="https://github.com/liraz-place-il/QuestAcademy-Agents/blob/main/instructions_and_data/output-format/trip_plan.schema.json" target="_blank" rel="noopener"><span class="k" dir="ltr">trip_plan.schema.json</span> <span class="sr">(נפתח בטאב חדש)</span></a><span class="gd"> הסכמה</span></li></ul></aside><h1 class="ph" tabindex="-1">התוכנית</h1></div>
+<section id="map" aria-labelledby="h-map"><div class="wrap">
+  <h2 id="h-map">מפת התוכנית (trip_plan)</h2>
+  <p class="lead">כל קובץ תוכנית בנוי מבלוקים. לכל בלוק: מה הוא אומר, שמות השדות כפי שהם כתובים בקובץ (בתגיות הקטנות), והאם חייבים אותו. <b>חובה</b> מסומן בכוכב, <b>אופציונלי</b> בעיגול ריק.</p>
+  <div class="grid">
+    <article class="card"><div class="card-head"><h3>סטטוס</h3><span class="mark req">חובה</span></div>
+      <p>האם יש תוכנית שעומדת בכל האילוצים. כל קובץ מתחיל בשני השדות האלה.</p>
+      <ul class="fields"><li class="k">scenario_id</li><li class="k">status</li></ul>
+      <ul class="tree" style="margin-block-start:var(--space-3)"><li><span class="k">status</span>feasible = יש תוכנית, או infeasible = אי אפשר (ראו העמוד &quot;מתי לערב human in the loop&quot;)</li></ul></article>
+    <article class="card"><div class="card-head"><h3>יעד ומטיילים</h3><span class="mark req">יעד: חובה</span></div>
+      <p>לאן נוסעים: ETH אילת, ATH אתונה או LON לונדון. רשימת המטיילים לא חובה, וברירת המחדל היא כולם.</p>
+      <ul class="fields"><li class="k">destination</li><li class="k">traveler_ids</li></ul>
+      <p style="margin-block-start:var(--space-2)"><span class="mark opt">traveler_ids אופציונלי</span></p></article>
+    <article class="card"><div class="card-head"><h3>תחבורה</h3><span class="mark req">חובה</span></div>
+      <p>כרטיסי הלוך וחזור. לכל מטייל בדיוק כרטיס הלוך אחד וחזור אחד.</p>
+      <ul class="tree"><li><span class="k">transport</span>רשימה, פריט לכל כרטיס
+        <ul><li><span class="k">transport_id</span>מזהה מחבילת הנתונים</li><li><span class="k">date</span>תאריך</li><li><span class="k">traveler_ids</span>מי נוסע בו</li></ul></li></ul></article>
+    <article class="card"><div class="card-head"><h3>לינה</h3><span class="mark req">חובה</span></div>
+      <p>מלון, תאריכים, חדרים ומי ישן בכל חדר. לכל מטייל בדיוק מיטה אחת בכל לילה.</p>
+      <ul class="tree"><li><span class="k">lodging</span>רשימה, פריט לכל מלון
+        <ul><li><span class="k">hotel_id</span><span class="k">check_in</span><span class="k">check_out</span></li>
+        <li><span class="k">rooms</span>רשימת חדרים
+          <ul><li><span class="k">room_type</span>single או double</li><li><span class="k">traveler_ids</span>מי ישן בחדר</li></ul></li></ul></li></ul></article>
+    <article class="card wide"><div class="card-head"><h3>ימים ופעילויות</h3><span class="mark req">חובה</span></div>
+      <p>לכל תאריך רשימת פעילויות עם שעות, ומי מצטרף לכל אחת. לא חייבים שכולם יגיעו לכל פעילות.</p>
+      <ul class="tree"><li><span class="k">days</span>רשימה, פריט לכל יום
+        <ul><li><span class="k">date</span></li>
+        <li><span class="k">items</span>הפעילויות של היום
+          <ul><li><span class="k">activity_id</span>מזהה מחבילת הנתונים</li><li><span class="k">start</span><span class="k">end</span>שעות בשעון המקומי</li><li><span class="k">traveler_ids</span>מי מצטרף</li></ul></li></ul></li></ul></article>
+    <article class="card"><div class="card-head"><h3>מסמכים</h3><span class="mark opt">אופציונלי</span></div>
+      <p>מסמכי כניסה שהיעד דורש. ביעד שלא דורש, מחזירים רשימה ריקה.</p>
+      <ul class="tree"><li><span class="k">documents</span><ul><li><span class="k">doc_id</span>מזהה מחבילת הנתונים</li><li><span class="k">traveler_ids</span>למי המסמך</li></ul></li></ul></article>
+    <article class="card"><div class="card-head"><h3>תקציב</h3><span class="mark req">total: חובה</span></div>
+      <p>הסכום הכולל חייב להתאים לחישוב לפי חבילת הנתונים. הפירוט לפי קטגוריות לא חובה.</p>
+      <ul class="tree"><li><span class="k">budget</span><ul><li><span class="k">total</span>מספר <span class="mark req">חובה</span></li><li><span class="k">by_category</span>פירוט <span class="mark opt">אופציונלי</span></li></ul></li></ul></article>
+    <article class="card"><div class="card-head"><h3>פשרות</h3><span class="mark opt">אופציונלי</span></div>
+      <p>איפה לא כל הרצונות התממשו, מה הוחלט ולמה. מומלץ מאוד לכתוב, וזה מראה שהצוות הבין את המתח.</p>
+      <ul class="tree"><li><span class="k">tradeoffs</span><ul><li><span class="k">issue</span><span class="k">decision</span><span class="k">reason</span> <span class="mark req">חובה</span></li><li><span class="k">traveler_id</span> <span class="mark opt">אופציונלי</span></li></ul></li></ul></article>
+  </div>
+  <p class="hint">הערה: בעמוד &quot;מתי לערב human in the loop&quot; מופיעים שלושה בלוקים נוספים שנדרשים רק כשהסטטוס הוא infeasible: <span class="k">violated_constraints</span> <span class="k">question_for_human</span> <span class="k">alternatives</span>.</p>
+</div></section><section id="grounding" aria-labelledby="h-grounding"><div class="wrap">
+  <h2 id="h-grounding">כל מזהה חייב להופיע בחבילת הנתונים</h2>
+  <p class="lead">לכל טיסה, מלון ופעילות בחבילה יש קוד ייחודי, למשל <span class="k" dir="ltr">T-ETH-B1</span> (תחבורה), <span class="k" dir="ltr">H-ETH-1</span> (מלון) ו-<span class="k" dir="ltr">A-ETH-06</span> (פעילות). בתוכנית מציינים כל פריט לפי הקוד שלו, והצוות רשאי להשתמש רק בקודים שקיימים בקבצי הנתונים.</p>
+  <p><b>למה?</b> מודלי שפה נוטים להמציא פרטים שנשמעים אמינים: מלון שלא קיים, פעילות שלא בחבילה, מחיר שהוא ניחוש. זה נקרא הזיה (hallucination). כשכל פריט חייב להיות מזהה אמיתי, אפשר לבדוק אוטומטית שהכול אמיתי.</p>
+  <p><b>איך נבדק?</b> הבודק העצמי מחפש כל קוד בתוכנית בתוך הקבצים. קוד שלא נמצא, למשל <span class="k" dir="ltr">A-ATH-77</span>, נחשב שגיאה, גם אם התוכנית נשמעת הגיונית.</p>
+  <p><b>מה עושים עם זה?</b> נותנים לכל סוכן שבוחר פריטים את קבצי הנתונים, ומגדירים לו בסעיף "מה אסור לו (גבולות - Guardrails)": לא ממציא פעילויות, מלונות או מחירים שלא בחבילה.</p>
+</div></section>
+</div>
+
+<div class="page" id="p-budget" data-route="budget" data-title="ניהול התקציב">
+<div class="wrap pagehead"><div class="pagetop" data-top></div><aside class="gh" aria-label="קישורים ל-GitHub"><b>הקבצים הרלוונטיים ב-GitHub:</b><ul><li><a href="https://github.com/liraz-place-il/QuestAcademy-Agents/tree/main/instructions_and_data/data" target="_blank" rel="noopener"><span class="k" dir="ltr">instructions_and_data/data/</span> <span class="sr">(נפתח בטאב חדש)</span></a><span class="gd"> חבילת הנתונים</span></li><li><a href="https://github.com/liraz-place-il/QuestAcademy-Agents/blob/main/instructions_and_data/data/rules.json" target="_blank" rel="noopener"><span class="k" dir="ltr">rules.json</span> <span class="sr">(נפתח בטאב חדש)</span></a><span class="gd"> הכללים</span></li></ul></aside><h1 class="ph" tabindex="-1">ניהול התקציב</h1></div>
+<section id="budget" aria-labelledby="h-budget"><div class="wrap">
+  <h2 id="h-budget">התקציב: כמה הוצאנו מתוך מה שהוקצה</h2>
+  <p class="lead"><span class="k">budget.total</span> הוא מה שהתוכנית עולה. בדיקה אוטומטית משווה אותו לחישוב שלה מול החבילה, וגם מול תקציב התרחיש (<span class="k">group_budget_ils</span>).</p>
+  <div id="budget-root"></div>
+  <h3 style="margin-block:var(--space-8) var(--space-3)">מה נספר בעלות</h3>
+  <div class="tbl"><table>
+    <thead><tr><th scope="col">קטגוריה</th><th scope="col">איך נספרת</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">תחבורה <span class="k">transport</span></th><td>מחיר הכרטיס לאדם (<span class="k">price_pp</span>) לכל מי שנוסע בו.</td></tr>
+      <tr><th scope="row">לינה <span class="k">lodging</span></th><td>מחיר החדר ללילה כפול מספר הלילות. המחיר הוא לחדר, לא לאדם.</td></tr>
+      <tr><th scope="row">פעילויות <span class="k">activities</span></th><td>מחיר לכל משתתף. ארוחות נספרות רק אם הן פעילות מסוג food, וארוחת בוקר כלולה במחיר המלון.</td></tr>
+      <tr><th scope="row">מסמכים <span class="k">documents</span></th><td>אגרה לכל מטייל, אם היעד דורש מסמך כניסה.</td></tr>
+      <tr><th scope="row">תחבורה מקומית <span class="k">local_transport</span></th><td>עלות לאדם ליום ביעד, כפול ימי הטיול. באילת היא 0, ובחו"ל היא מופיעה ב-<span class="k">rules.json</span>.</td></tr>
+    </tbody></table></div>
+  <h3 style="margin-block:var(--space-8) var(--space-3)">מה הבודק בודק</h3>
+  <ol class="stops">
+    <li><b><span class="k">budget.total</span> חייב להתאים לחישוב לפי חבילת הנתונים.</b> הבודק מחשב לבד לפי המזהים בתוכנית ומשווה. סכום שונה נחשב שגיאה, גם אם הוא נשמע הגיוני.</li>
+    <li><b>הסכום הכולל לא עולה על תקציב הקבוצה</b> (<span class="k">group_budget_ils</span> בתרחיש).</li>
+    <li><b>תקרה אישית.</b> מטייל עם <span class="k">personal_budget_ils</span> (למשל רן, עם תקרה של 5,000 ₪ בתרחיש ההדגמה) לא יכול לעלות יותר ממנה. לצורך זה מחיר חדר מתחלק בין השוהים בו, ושאר העלויות נספרות לכל מטייל לפי מה שהוא משתתף בו.</li>
+    <li><b><span class="k">by_category</span> אופציונלי.</b> כדאי למלא אותו, אבל הבודק לא נכשל בלעדיו.</li>
+    <li><b>חריגה מותרת רק בחלופה.</b> אם אי אפשר לעמוד בתקציב, מחזירים <span class="k">infeasible</span> עם חלופה שמשחררת <span class="k">budget</span> (ראו <a href="#/human">מתי לערב human in the loop</a>).</li>
+  </ol>
+</div></section>
+</div>
+
+<div class="page" id="p-human" data-route="human" data-title="מתי לערב human in the loop">
+<div class="wrap pagehead"><div class="pagetop" data-top></div><aside class="gh" aria-label="קישורים ל-GitHub"><b>הקבצים הרלוונטיים ב-GitHub:</b><ul><li><a href="https://github.com/liraz-place-il/QuestAcademy-Agents/tree/main/instructions_and_data/output-format" target="_blank" rel="noopener"><span class="k" dir="ltr">instructions_and_data/output-format/</span> <span class="sr">(נפתח בטאב חדש)</span></a></li><li><a href="https://github.com/liraz-place-il/QuestAcademy-Agents/tree/main/instructions_and_data/selfValidationTool" target="_blank" rel="noopener"><span class="k" dir="ltr">instructions_and_data/selfValidationTool/</span> <span class="sr">(נפתח בטאב חדש)</span></a><span class="gd"> הבודק העצמי</span></li></ul></aside><h1 class="ph" tabindex="-1">מתי לערב human in the loop</h1></div>
+<section id="infeasible" aria-labelledby="h-inf"><div class="wrap">
+  <h2 id="h-inf">מתי עוצרים ופונים לאדם</h2>
+  <p class="lead"><b>human in the loop</b> (אדם בתוך הלולאה) פירושו שהצוות לא מנחש כשהוא תקוע: הוא עוצר ופונה לנועה, האדם שמחליט. יש שני מצבים שבהם חייבים לעצור:</p>
+  <ul class="stops">
+    <li><b>אי אפשר לעמוד בכל האילוצים.</b> מחזירים <span class="k">status: "infeasible"</span>, ומציעים חלופות לבחירה. זה מה שהעמוד הזה מראה.</li>
+    <li><b>עד 3 סבבי תיקון בלי הסכמה.</b> אם אחרי שלושה סבבים הסוכנים עדיין חלוקים, מסלימים (<span class="k">escalate</span>) ולא ממשיכים להתווכח. ראו את <a href="#/example">יומן הריצה</a>.</li>
+  </ul>
+  <p class="lead">הדוגמה למטה <b>בדויה לגמרי</b> ואינה לקוחה מתרחיש אמיתי. כך נראית הפנייה לאדם, שלב אחר שלב:</p>
+  <ol class="flow">
+    <li class="step bad"><h3><span class="k big">status</span> = <span class="k big">"infeasible"</span><span class="mark req">חובה</span></h3><p>הצוות מצהיר שאין פתרון שעומד בכל האילוצים.</p></li>
+    <li class="step"><h3><span class="k big">violated_constraints</span><span class="mark req">חובה</span></h3><p>רשימה בעברית של האילוצים שלא מתקיימים, בניסוח שאדם יבין.</p>
+      <details open><summary>דוגמה</summary><pre class="code" dir="ltr">"violated_constraints": [
+  "תקציב הקבוצה הוא 6,000 ₪, והזול ביותר שמצאנו עולה 9,200 ₪"
+]</pre></details></li>
+    <li class="step"><h3><span class="k big">question_for_human</span><span class="mark req">חובה</span></h3><p>שאלה אחת וברורה לאדם שמחליט, על מה צריך להחליט.</p>
+      <details open><summary>דוגמה</summary><pre class="code" dir="ltr">"question_for_human": "להגדיל את התקציב, או לוותר על חלק מהנוסעים?"</pre></details></li>
+    <li class="step"><h3><span class="k big">alternatives</span><span class="mark req">חובה: לפחות 2</span></h3>
+      <p>כל חלופה היא <b>תוכנית מלאה</b> (כמו תוכנית רגילה, עם יעד, תחבורה, לינה, ימים ותקציב) ובנוסף שדה <span class="k">relaxes</span>: איזה אילוץ החלופה משחררת.</p>
+      <div class="alts">
+        <div class="alt"><h4>חלופה א</h4>תוכנית מלאה, עם תקציב של 9,200 ₪. <div style="margin-block-start:var(--space-2)"><span class="k">"relaxes": ["budget"]</span></div></div>
+        <div class="alt"><h4>חלופה ב</h4>תוכנית מלאה, רק לשלושה מתוך חמשת המטיילים. <div style="margin-block-start:var(--space-2)"><span class="k">"relaxes": ["everyone_travels"]</span></div></div>
+      </div>
+      <details><summary>הצגת ה-JSON (מקוצר)</summary><pre class="code" dir="ltr">"alternatives": [
+  {
+    "relaxes": ["budget"],
+    "status": "feasible", "destination": "ETH",
+    "transport": [ ... ], "lodging": [ ... ], "days": [ ... ],
+    "budget": { "total": 9200 }
+  },
+  {
+    "relaxes": ["everyone_travels"],
+    "status": "feasible", "destination": "ETH",
+    "traveler_ids": ["noa", "dana", "ran"],
+    "transport": [ ... ], "lodging": [ ... ], "days": [ ... ],
+    "budget": { "total": 5400 }
+  }
+]
+// "..." = קיצור לצורך התצוגה. בקובץ אמיתי כותבים את הכול</pre></details>
+    </li>
+  </ol>
+  <h3 style="margin-block:var(--space-8) var(--space-3)">ארבעת הערכים המותרים ב-<span class="k big">relaxes</span></h3>
+  <div class="tbl"><table>
+    <thead><tr><th scope="col">ערך</th><th scope="col">מה משחררים</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span class="k">budget</span></th><td>חורגים מהתקציב הכולל או מתקרת תקציב אישית</td></tr>
+      <tr><th scope="row"><span class="k">passport</span></th><td>מוותרים על דרישת תוקף הדרכון</td></tr>
+      <tr><th scope="row"><span class="k">abroad_only</span></th><td>מוותרים על הדרישה ליעד בחו"ל</td></tr>
+      <tr><th scope="row"><span class="k">everyone_travels</span></th><td>לא כל הנוסעים יוצאים (ב-<span class="k">traveler_ids</span> רק מי שנוסע)</td></tr>
+    </tbody></table></div>
+  <ul class="stops" style="margin-block-start:var(--space-4)">
+    <li>חייב להיות ערך אחד לפחות, ורק מתוך הארבעה האלה. כל ערך אחר ייפסל.</li>
+    <li>אפשר לשלב כמה ערכים, למשל <span class="k">["budget", "passport"]</span>.</li>
+    <li>הבודק בודק כל חלופה כתוכנית מלאה, כשמותר לה לשבור <b>רק</b> את האילוץ או האילוצים שציינתם. כל שאר הכללים (שעות פתיחה, מדרגות, מזהים, חישוב העלות) ממשיכים לחול.</li>
+  </ul>
+</div></section>
+</div>
+
+<div class="page" id="p-example" data-route="example" data-title="צפה בדוגמה">
+<div class="wrap pagehead"><div class="pagetop" data-top></div><aside class="gh" aria-label="קישורים ל-GitHub"><b>הקבצים הרלוונטיים ב-GitHub:</b><ul><li><a href="https://github.com/liraz-place-il/QuestAcademy-Agents/tree/main/instructions_and_data/output-format" target="_blank" rel="noopener"><span class="k" dir="ltr">instructions_and_data/output-format/</span> <span class="sr">(נפתח בטאב חדש)</span></a></li><li><a href="https://github.com/liraz-place-il/QuestAcademy-Agents/blob/main/instructions_and_data/output-format/example_trip_plan.json" target="_blank" rel="noopener"><span class="k" dir="ltr">example_trip_plan.json</span> <span class="sr">(נפתח בטאב חדש)</span></a></li><li><a href="https://github.com/liraz-place-il/QuestAcademy-Agents/blob/main/instructions_and_data/output-format/example_trace.json" target="_blank" rel="noopener"><span class="k" dir="ltr">example_trace.json</span> <span class="sr">(נפתח בטאב חדש)</span></a></li><li><a href="https://github.com/liraz-place-il/QuestAcademy-Agents/blob/main/instructions_and_data/output-format/example_scenario.json" target="_blank" rel="noopener"><span class="k" dir="ltr">example_scenario.json</span> <span class="sr">(נפתח בטאב חדש)</span></a></li></ul></aside><h1 class="ph" tabindex="-1">צפה בדוגמה</h1></div>
+<section id="live" aria-labelledby="h-live"><div class="wrap">
+  <h2 id="h-live">דוגמה חיה: תרחיש דוגמה (s0), אילת</h2>
+  <p class="hint demo"><b>שימו לב:</b> s0 הוא תרחיש הדגמה בלבד. הוא <b>לא</b> אחד מארבעת התרחישים המוערכים, ואין להגיש עבורו קבצים.</p>
+  <p class="lead">זו התוכנית האמיתית מהקובץ <span class="k">example_trip_plan.json</span>, מתורגמת לשפה אנושית. כל מזהה (כמו <span class="k">T-ETH-B1</span>) הוחלף בשם מחבילת הנתונים. מתחת לכל בלוק אפשר לפתוח את ה-JSON המקורי.</p>
+  <noscript><p class="hint">הדוגמה החיה נבנית בעזרת JavaScript. הפעילו אותו בדפדפן כדי לראות אותה.</p></noscript>
+  <div id="live-root"></div>
+</div></section><section id="trace" aria-labelledby="h-trace"><div class="wrap">
+  <h2 id="h-trace">יומן הריצה (trace)</h2>
+  <p class="lead">רשימת אירועים לפי הסדר. בכל אירוע: מספר צעד, איזה סוכן, איזו פעולה, סיכום קצר ובאיזה סבב תיקון. זה היומן האמיתי מהקובץ <span class="k">example_trace.json</span>.</p>
+  <ul class="keys" aria-label="סוגי פעולה">
+    <li><span class="act propose"><span aria-hidden="true">+</span>propose הצעה</span></li>
+    <li><span class="act veto"><span aria-hidden="true">&#x2715;</span>veto התנגדות</span></li>
+    <li><span class="act revise"><span aria-hidden="true">&#x21BB;</span>revise תיקון</span></li>
+    <li><span class="act approve"><span aria-hidden="true">&#x2713;</span>approve אישור</span></li>
+    <li><span class="act escalate"><span aria-hidden="true">&#x25B2;</span>escalate הסלמה</span></li>
+  </ul>
+  <div id="trace-root"></div>
+  <p class="lead" style="margin-block:var(--space-4) 0">הסוכנים לא מדברים זה עם זה: כל ההודעות עוברות דרך סוכן הנסיעות, ולכן הוא מופיע ביומן בין פסילה לתיקון.</p>
+  <p class="max3">מגבלה: עד 3 סבבי תיקון. ואם עדיין אין הסכמה, מסלימים (escalate) במקום להמשיך להתווכח.</p>
+  <details><summary>הצגת ה-JSON של היומן <span class="k">example_trace.json</span></summary><pre class="code" id="trace-code" dir="ltr"></pre></details>
+</div></section>
+</div>
+
+<div class="page" id="p-files" data-route="files" data-title="מדריך הקבצים">
+<div class="wrap pagehead"><div class="pagetop" data-top></div><aside class="gh" aria-label="קישורים ל-GitHub"><b>הקבצים הרלוונטיים ב-GitHub:</b><ul><li><a href="https://github.com/liraz-place-il/QuestAcademy-Agents" target="_blank" rel="noopener"><span class="k" dir="ltr">AcademyQuest2_Agents/</span> <span class="sr">(נפתח בטאב חדש)</span></a><span class="gd"> שורש הריפו</span></li></ul></aside><h1 class="ph" tabindex="-1">מדריך הקבצים</h1></div>
+<section id="files" aria-labelledby="h-files"><div class="wrap">
+  <h2 id="h-files">מה כל קובץ בתיקייה הזאת</h2>
+  <p class="lead">הקבצים שבתיקייה <span class="k">output-format/</span>, קובצי התבנית שבתיקיות השלבים, והקבצים שאתם יוצרים. אפשר גם לחפש קובץ בעזרת הקפטן בראש הדף.</p>
+  <div class="fcards" id="fcards"></div>
+</div></section>
+</div>
+
+</main>
+
+<footer><div class="wrap">
+  <p class="warn">שימו לב: כל מזהה חייב להופיע בחבילת הנתונים. מזהה שלא קיים = הזיה.</p>
+  <p>לפני ההגשה, מריצים את הבודק העצמי מתיקיית השורש של הריפו. הוא בודק את הקבצים שב-<span dir="ltr">your_solution/outputs/</span> ואומר בעברית מה עבר ומה נכשל:</p>
+  <code>python3 instructions_and_data/selfValidationTool/validate.py</code>
+</div></footer>
+
+<script>
+const D = {"plan":{"scenario_id":"s0","status":"feasible","destination":"ETH","traveler_ids":["noa","dana","itai","ran","yael"],"transport":[{"transport_id":"T-ETH-B1","date":"2027-03-14","traveler_ids":["noa","dana","itai","ran","yael"]},{"transport_id":"T-ETH-R2","date":"2027-03-18","traveler_ids":["noa","dana","itai","ran","yael"]}],"lodging":[{"hotel_id":"H-ETH-1","check_in":"2027-03-14","check_out":"2027-03-18","rooms":[{"room_type":"double","traveler_ids":["noa","dana"]}]},{"hotel_id":"H-ETH-2","check_in":"2027-03-14","check_out":"2027-03-18","rooms":[{"room_type":"double","traveler_ids":["itai","ran"]},{"room_type":"single","traveler_ids":["yael"]}]}],"days":[{"date":"2027-03-14","items":[{"activity_id":"A-ETH-06","start":"14:00","end":"15:30","traveler_ids":["noa","dana","itai","ran","yael"]},{"activity_id":"A-ETH-04","start":"17:00","end":"19:00","traveler_ids":["noa","dana","itai","ran","yael"]},{"activity_id":"A-ETH-07","start":"20:30","end":"23:30","traveler_ids":["itai","ran","yael"]}]},{"date":"2027-03-15","items":[{"activity_id":"A-ETH-01","start":"09:00","end":"12:00","traveler_ids":["noa","dana","itai","ran","yael"]},{"activity_id":"A-ETH-06","start":"12:30","end":"14:00","traveler_ids":["noa","dana","itai","ran","yael"]},{"activity_id":"A-ETH-08","start":"15:00","end":"17:00","traveler_ids":["noa","dana","yael"]}]},{"date":"2027-03-16","items":[{"activity_id":"A-ETH-02","start":"08:00","end":"13:00","traveler_ids":["noa","dana","itai","ran","yael"]},{"activity_id":"A-ETH-06","start":"13:30","end":"15:00","traveler_ids":["noa","dana","itai","ran","yael"]},{"activity_id":"A-ETH-10","start":"21:00","end":"23:30","traveler_ids":["itai","ran","yael"]}]},{"date":"2027-03-17","items":[{"activity_id":"A-ETH-01","start":"09:00","end":"12:00","traveler_ids":["noa","dana"]},{"activity_id":"A-ETH-08","start":"10:00","end":"12:00","traveler_ids":["itai","ran","yael"]},{"activity_id":"A-ETH-06","start":"18:00","end":"19:30","traveler_ids":["noa","dana","itai","ran","yael"]}]},{"date":"2027-03-18","items":[{"activity_id":"A-ETH-06","start":"12:00","end":"13:30","traveler_ids":["noa","dana","itai","ran","yael"]}]}],"documents":[],"tradeoffs":[{"traveler_id":"noa","issue":"נועה רוצה שקט ואיתי רוצה חיי לילה","decision":"נועה ודנה במלון השקט על החוף, איתי, רן ויעל בטיילת","reason":"כל אחד ישן בסביבה שמתאימה לו, והעלות נשארת בתקציב"},{"traveler_id":"dana","issue":"דנה לא יכולה לעלות יותר מ-10 מדרגות","decision":"בלי המצפה התת-ימי (40 מדרגות)","reason":"כל המלונות והפעילויות שבחרנו הם עד 8 מדרגות"}],"budget":{"total":17475,"by_category":{"transport":2000,"lodging":8400,"activities":7075,"documents":0,"local_transport":0}}},"trace":[{"step":1,"agent":"travel_agent","action":"propose","summary":"פותח משימה ומחלק לסוכנים","round":1},{"step":2,"agent":"budget","action":"propose","summary":"אילת, אוטובוס הלוך וטיסה חזור","round":1},{"step":3,"agent":"itinerary","action":"propose","summary":"כולל את המצפה התת-ימי","round":1},{"step":4,"agent":"accessibility","action":"veto","summary":"המצפה התת-ימי: 40 מדרגות, דנה לא יכולה","round":1},{"step":5,"agent":"travel_agent","action":"revise","summary":"מחזיר את המסלול לתיקון אצל סוכן המסלול","round":2},{"step":6,"agent":"itinerary","action":"revise","summary":"מחליף את המצפה בספא","round":2},{"step":7,"agent":"accessibility","action":"approve","summary":"כל הפעילויות עד 8 מדרגות","round":2},{"step":8,"agent":"travel_agent","action":"approve","summary":"התוכנית מוכנה","round":2}],"names":{"noa":"נועה","dana":"דנה","itai":"איתי","ran":"רן","yael":"יעל"},"budget":20000,"dest":"אילת","T":{"T-ETH-B1":{"name":"אוטובוס תל אביב לאילת","direction":"outbound","depart":"08:00","arrive":"13:00","price_pp":120},"T-ETH-R2":{"name":"טיסה פנימית אילת לתל אביב (ערב)","direction":"return","depart":"19:30","arrive":"20:25","price_pp":280}},"H":{"H-ETH-1":{"name":"מלון \"ים סוף\" - ריזורט שקט על החוף","quiet":true},"H-ETH-2":{"name":"מלון \"הטיילת\" - במרכז הבילוי","quiet":false}},"A":{"A-ETH-06":{"name":"מסעדה צמחונית \"הפרדס\""},"A-ETH-04":{"name":"שייט שקיעה בים סוף"},"A-ETH-07":{"name":"בר ומועדון \"אלמוג\""},"A-ETH-01":{"name":"שנורקלינג בשמורת חוף האלמוגים"},"A-ETH-08":{"name":"ספא ובריכת מים מינרליים"},"A-ETH-02":{"name":"טיול ג'יפים בהרי אילת"},"A-ETH-10":{"name":"ברים בטיילת - ערב קוקטיילים"}}};
+const ALL = D.plan.traveler_ids, NAME = D.names;
+const DAYS = ["יום ראשון","יום שני","יום שלישי","יום רביעי","יום חמישי","יום שישי","שבת"];
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs){ if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+const money = n => h("span",{class:"num",dir:"ltr"}, n.toLocaleString("en-US")+" ₪");
+const ltr = t => h("span",{class:"num",dir:"ltr"}, t);
+const key = t => h("span",{class:"k"}, t);
+const dayName = d => DAYS[new Date(d+"T00:00:00Z").getUTCDay()];
+const dateFmt = d => { const p=d.split("-"); return [dayName(d)+", ", ltr(+p[2]+"."+ +p[1]+"."+p[0])]; };
+function who(ids){
+  const all = ids.length === ALL.length && ALL.every(i => ids.includes(i));
+  const box = h("span",{class:"who"});
+  if (all) box.append(h("span",{class:"pill all"},"כולם (" + ids.length + ")"));
+  else ids.forEach(i => box.append(h("span",{class:"pill"}, NAME[i])));
+  return box;
+}
+function snip(obj, label){
+  return h("details",null, h("summary",null,"הצגת ה-JSON ", key(label)),
+    h("pre",{class:"code",dir:"ltr"}, JSON.stringify(obj,null,2)));
+}
+function block(title, ...kids){ return h("div",{class:"block"}, h("h3",null,title), ...kids); }
+const P = D.plan;
+
+/* live example */
+(function(){
+  const root = document.getElementById("live-root");
+  const head = h("div",{class:"card wide"},
+    h("div",{class:"card-head"}, h("h3",null,"סיכום: " + D.dest + " (" + P.destination + ")"), h("span",{class:"pill"},"status: " + P.status)),
+    h("p",null,"המטיילים: " + P.traveler_ids.map(i=>NAME[i]).join(", ") + ". תקציב התרחיש: ", money(D.budget), "."),
+    snip({scenario_id:P.scenario_id,status:P.status,destination:P.destination,traveler_ids:P.traveler_ids}, "scenario_id, status, destination, traveler_ids"));
+  root.append(h("div",{class:"block"}, head));
+
+  const tcards = P.transport.map(t => {
+    const x = D.T[t.transport_id];
+    return h("div",{class:"card"},
+      h("div",{class:"card-head"}, h("span",{class:"pill"}, x.direction==="outbound"?"הלוך":"חזור"), key(t.transport_id)),
+      h("div",{class:"route"}, x.name),
+      h("div",{class:"meta"}, dateFmt(t.date)),
+      h("div",{class:"meta"}, "יציאה ", ltr(x.depart), " ← הגעה ", ltr(x.arrive), " · ", money(x.price_pp), " לאדם"),
+      h("div",{style:"margin-block-start:8px"}, who(t.traveler_ids)));
+  });
+  root.append(block("תחבורה: כרטיס הלוך וכרטיס חזור לכל מטייל", h("div",{class:"grid"}, tcards), snip(P.transport,"transport")));
+
+  const hotels = P.lodging.map(l => {
+    const x = D.H[l.hotel_id];
+    const nights = (Date.parse(l.check_out)-Date.parse(l.check_in))/864e5;
+    return h("div",{class:"card"},
+      h("div",{class:"card-head"}, h("h3",null,x.name), key(l.hotel_id)),
+      h("div",{class:"meta"}, x.quiet?"שקט":"במרכז הבילוי, לא שקט", " · ", nights, " לילות, ", dateFmt(l.check_in), " עד ", dateFmt(l.check_out)),
+      h("ul",{class:"rooms"}, l.rooms.map(r => h("li",null, h("span",{class:"pill warn"}, r.room_type==="double"?"חדר זוגי":"חדר יחיד"), who(r.traveler_ids), h("span",{class:"meta"},"(" + r.room_type + ")")))),
+      snip(l,"lodging[" + P.lodging.indexOf(l) + "]"));
+  });
+  root.append(block("לינה: מי ישן איפה", h("div",{class:"grid"}, hotels)));
+
+  const days = P.days.map(d => h("div",{class:"day"},
+    h("h4",null, dateFmt(d.date)),
+    h("ol",{class:"tl"}, d.items.map(it => {
+      const a = D.A[it.activity_id];
+      return h("li",null,
+        h("div",null, h("span",{class:"time"}, it.start + "-" + it.end), h("span",{class:"what"}, a.name)),
+        h("div",{class:"row2"}, h("span",null,"מצטרפים:"), who(it.traveler_ids), key(it.activity_id)));
+    })),
+    snip(d,"days[" + P.days.indexOf(d) + "]")));
+  root.append(block("ימים: ציר זמן של פעילויות", ...days,
+    h("p",{class:"hint"},"ב-17 במרץ הקבוצה מתפצלת: נועה ודנה בשנורקלינג, איתי, רן ויעל בספא. כך כל אחד מקבל את מה שמתאים לו.")));
+
+  root.append(block("מסמכים", h("div",{class:"card"}, h("p",null,"אילת היא בארץ, ולכן לא נדרשים מסמכי כניסה. הרשימה ריקה."), snip({documents:P.documents},"documents"))));
+  root.append(block("פשרות", ...P.tradeoffs.map(t => h("div",{class:"card trade"},
+    h("dl",null, h("dt",null,"מי"), h("dd",null,NAME[t.traveler_id]), h("dt",null,"הבעיה"), h("dd",null,t.issue), h("dt",null,"ההחלטה"), h("dd",null,t.decision), h("dt",null,"למה"), h("dd",null,t.reason)),
+    snip(t,"tradeoffs[0]")))));
+})();
+
+/* budget */
+(function(){
+  const b = P.budget, cats = [["transport","תחבורה","s1"],["lodging","לינה","s2"],["activities","פעילויות","s3"]];
+  const root = document.getElementById("budget-root");
+  const pct = n => (n / D.budget * 100);
+  const segs = cats.map(([k,,c]) => h("div",{class:"seg "+c, style:"width:"+pct(b.by_category[k]).toFixed(2)+"%"}, pct(b.by_category[k]).toFixed(0)+"%"));
+  const left = D.budget - b.total;
+  root.append(
+    h("div",{class:"bar-label"}, h("span",null,"הוצאה: ", money(b.total)), h("span",null,"תקציב התרחיש: ", money(D.budget))),
+    h("div",{class:"bar",role:"img","aria-label":"סרגל תקציב: " + b.total + " מתוך " + D.budget + " שקלים"}, segs),
+    h("ul",{class:"legend"},
+      cats.map(([k,n,c]) => h("li",null, h("span",{class:"sw "+c}), n+": ", money(b.by_category[k]))),
+      h("li",null,h("span",{class:"sw free"}),"נשאר פנוי: ", money(left), " (", Math.round(left/D.budget*100) + "%)")),
+    h("p",{class:"hint"},"האחוזים בסרגל מחושבים מתוך תקציב התרחיש. חריגה מהתקציב מותרת רק בחלופה שמשחררת אותו (relaxes: budget), ראו העמוד «מתי לערב human in the loop»."),
+    snip(b,"budget"));
+})();
+
+/* trace */
+(function(){
+  const root = document.getElementById("trace-root");
+  const AG = {travel_agent:"סוכן הנסיעות",budget:"סוכן התקציב",itinerary:"סוכן המסלול",accessibility:"סוכן הנגישות"};
+  const AC = {propose:["+","הצעה"],veto:["✕","התנגדות"],revise:["↻","תיקון"],approve:["✓","אישור"],escalate:["▲","הסלמה"]};
+  let list = null, round = null;
+  D.trace.forEach(e => {
+    if (e.round !== round){ round = e.round; root.append(h("div",{class:"rnd"}, h("span",null,"סבב " + round))); list = h("ol",{class:"ev"}); root.append(list); }
+    list.append(h("li",{"data-step":e.step},
+      h("div",{class:"top"}, h("span",{class:"agent"}, AG[e.agent]||e.agent), key(e.agent),
+        h("span",{class:"act "+e.action}, h("span",{"aria-hidden":"true"}, AC[e.action][0]), e.action + " " + AC[e.action][1])),
+      h("p",{class:"sum"}, e.summary)));
+  });
+  document.getElementById("trace-code").textContent = JSON.stringify(D.trace,null,2);
+})();
+
+
+
+/* files data: drives the diagram, the guide cards and the finder */
+const EX=[["agent.md","# (דוגמה) סוכן מזג אוויר\n\n## תפקיד\nבודק תחזית ליעד ולתאריכים ומתריע על פעילויות בחוץ בימים גשומים.\n\n## קלט\n`destination`, `dates`, `activity_ids` (מזהים מחבילת הנתונים).\n\n## פלט (מובנה, כך שסוכן אחר יכול לצרוך)\nרשימה של `{ \"activity_id\": \"...\", \"ok\": true|false, \"reason\": \"...\" }`.\n\n## כלים ונתונים שמותר לו להשתמש בהם\n- קובץ הפעילויות מחבילת הנתונים בלבד.\n\n## מה אסור לו (גבולות - Guardrails)\n- לא ממציא תחזית ולא מוסיף פעילויות שלא בחבילה.\n- לא משנה מלונות או טיסות.\n\n## האם הוא רשאי לפסול (וטו)?\nכן: פעילות בחוץ בימים גשומים. הפסילה חוזרת אל סוכן הנסיעות.\n\n## הוראות לסוכן (הפרומפט)\n(כאן ההוראות המלאות.)"],["test_input.json","{\n  \"destination\": \"ETH\",\n  \"dates\": { \"start\": \"2027-03-14\", \"end\": \"2027-03-18\" },\n  \"activity_ids\": [\"A-ETH-01\", \"A-ETH-02\"]\n}"],["test_output.json","[\n  { \"activity_id\": \"A-ETH-01\", \"ok\": true, \"reason\": \"יובש בימים האלה\" },\n  { \"activity_id\": \"A-ETH-02\", \"ok\": false, \"reason\": \"תחזית גשם ביום הפעילות\" }\n]"]];
+const TPL=["תבנית למילוי",""], OPEN=["כדאי לפתוח",""], SKIP=["קובץ עזר"," all"], MINE=["הצוות שלכם מייצר"," warn"];
+const FILES=[
+ ["f-readme","README.md","output-format/",OPEN,"ההסבר בקצרה על כל שדה בקובץ התוכנית ועל כל קובץ בתיקייה. כדאי לקרוא אותו פעם אחת.","הסבר קריאה"],
+ ["f-scenario","example_scenario.json","output-format/",SKIP,"תרחיש הדגמה (s0) בלבד. הוא <b>לא</b> אחד מארבעת התרחישים המוערכים, ואין להגיש עבורו קבצים. אפשר לפתוח כדי לראות איך נראה תרחיש.","תרחיש דוגמה s0"],
+ ["f-plan","example_trip_plan.json","output-format/",OPEN,"תוכנית שלמה ותקינה לתרחיש ההדגמה. זה מה שמוצג בדוגמה החיה למעלה. כדאי להסתכל עליה פעם אחת.","תוכנית דוגמה"],
+ ["f-trace","example_trace.json","output-format/",OPEN,"יומן ריצה לדוגמה, בדיוק כמו ציר הזמן שלמעלה. כדאי להסתכל עליו פעם אחת.","יומן דוגמה"],
+ ["f-schema","trip_plan.schema.json","output-format/",SKIP,"תיאור מדויק של הפורמט, בשפה שמכונות קוראות: אילו שדות יש ואילו מהם חובה. אפשר להתעלם ממנו. אם אתם רוצים שמודל AI יבין בדיוק מה להחזיר, אפשר להדביק לו אותו יחד עם הדוגמה.","סכמה schema","<b>מה זה &quot;schema&quot;?</b> המילה בעברית היא &quot;סכמה&quot;: תבנית שמגדירה איך קובץ צריך להיראות."],
+ ["f-visual","output-format-visual.html","output-format/",SKIP,"הדף שאתם קוראים עכשיו. הוא מסביר את הפורמט בלי לקרוא JSON. אין צורך לשנות אותו.","הדף הזה"],
+ ["f-prompt","prompt.md","your_solution/stage1-single-agent/",TPL,"שלב 1. באיזה כלי ומודל בניתם, הפרומפט המלא של הסוכן היחיד, ועל אילו תרחישים הרצתם (s2 ו-s3).","שלב 1 סוכן יחיד פרומפט"],
+ ["f-failure","failure-log.md","your_solution/stage1-single-agent/",TPL,"שלב 1. יומן כשלים: לפחות 3 כשלים קונקרטיים. לכל כשל: התרחיש, מה קרה, ציטוט מהפלט ולמה זה כשל. בסוף: מה למדתם.","שלב 1 כשלים"],
+ ["f-roles","roles.md","your_solution/stage2-team-design/",TPL,"שלב 2. טבלת תפקידים, שורה לכל סוכן (עד 5 מתמחים ועוד סוכן הנסיעות): תפקיד, קלט, פלט, כלים, גבולות, וטו ולמה הוא קיים. מוחקים את שורת הדוגמה.","שלב 2 תפקידים צוות"],
+ ["f-teamdiag","team-diagram.md","your_solution/stage2-team-design/",TPL,"שלב 2. שלד דיאגרמה ב-Mermaid שמוצג אוטומטית ב-GitHub. אפשר להחליף בתמונה team-diagram.png. הסוכנים לא מדברים זה עם זה: הכול עובר דרך סוכן הנסיעות.","שלב 2 דיאגרמה צוות"],
+ ["f-agent","agent.md (+ test_input.json, test_output.json)","your_solution/stage3-agents/<שם-הסוכן>/",TPL,"שלב 3. תיקייה לכל סוכן. agent.md הוא ההגדרה: תפקיד, קלט, פלט, כלים, גבולות, וטו והוראות. test_input.json ו-test_output.json הם קלט ופלט של בדיקה לסוכן. התיקייה _example-agent/ היא דוגמה לפורמט בלבד: אפשר להעתיק ממנה ואז למחוק אותה.","שלב 3 סוכן test_input test_output agent.md"],
+ ["f-example-agent","_example-agent/","your_solution/stage3-agents/",["דוגמה לפורמט בלבד",""],"זו <b>דוגמה לפורמט בלבד</b>: &quot;סוכן מזג אוויר&quot; שהומצא כדי להראות איך נראה סוכן, והוא לא חלק מהפתרון המצופה. בתיקייה 3 קבצים. <b>agent.md</b> הוא הגדרת הסוכן: תפקיד, קלט, פלט מובנה, כלים ונתונים, מה אסור לו (גבולות, Guardrails), וטו והוראות. <b>test_input.json</b> הוא קלט שנותנים לסוכן לבדו, עם מזהים מחבילת הנתונים. <b>test_output.json</b> הוא מה שהוא החזיר.","שלב 3 דוגמה סוכן מזג אוויר _example-agent","<b>איך משתמשים?</b> מעתיקים את התיקייה, משנים את שמה לשם הסוכן שלכם ומחליפים את התוכן. אחר כך מוחקים את <span dir=\"ltr\">_example-agent/</span> לפני ההגשה, או משאירים אותה: תיקיות שמתחילות ב-<span dir=\"ltr\">_</span> לא נספרות כסוכנים.",EX],
+ ["f-travel","travel-agent.md","your_solution/stage4-travel-agent/",TPL,"שלב 4. הסוכן הראשי: תפקיד, ההוראות המלאות, סדר עבודה ותלויות, ניהול פסילות (עד 3 סבבים) ואיך הסוכנים מדברים דרכו.","שלב 4 סוכן נסיעות"],
+ ["f-flow","flow.md","your_solution/stage4-travel-agent/",TPL,"שלב 4. תרשים זרימה ב-Mermaid: מהתרחיש דרך סוכן הנסיעות והסוכנים ועד תוכנית feasible או infeasible. אפשר להחליף בתמונה flow.png.","שלב 4 זרימה תרשים"],
+ ["f-rules","rules.md","your_solution/stage4-travel-agent/",TPL,"שלב 4. כללי עצירה: מגבלת סבבים, מתי התוכנית מוכנה (feasible), מתי עוצרים ופונים לנועה (infeasible) ומה סוכן הנסיעות לא עושה.","שלב 4 כללים"],
+ ["f-code-readme","README.md","your_solution/yourProjectCode/",TPL,"חובה. פסקה &quot;איך מריצים&quot; של 3 עד 5 שורות, בתוך תיקיית הפרויקט שכתבתם.","yourProjectCode איך מריצים"],
+ ["f-env",".env.example","your_solution/yourProjectCode/",TPL,"חובה. שמות המפתחות הנדרשים בלי הערכים, למשל OPENAI_API_KEY=. בלי .env אמיתי, node_modules או venv.","yourProjectCode מפתחות env"],
+ ["f-out-plan","trip_plan_<תרחיש>.json","your_solution/outputs/",MINE,"התוכנית שהצוות מחזיר לכל אחד מארבעת התרחישים. למשל trip_plan_s2.json.","הקובץ שהצוות מחזיר תוכנית"],
+ ["f-out-trace","trace_<תרחיש>.json","your_solution/outputs/",MINE,"יומן הריצה שהצוות מחזיר לכל תרחיש, באותה תיקייה. למשל trace_s2.json.","הקובץ שהצוות מחזיר יומן"]
+];
+const FILE_BY=Object.fromEntries(FILES.map(f=>[f[0],f]));
+function html(t){const d=document.createElement("span");d.innerHTML=t;return d}
+function flash(id){
+  const el=document.getElementById(id), rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({behavior:rm?"auto":"smooth",block:"center"});
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  setTimeout(()=>el.classList.remove("flash"),2500);
+  el.focus({preventScroll:true});
+}
+function goCard(id){
+  const r=routeOf(document.getElementById(id));
+  if(r!==curRoute){pendingCard=id;location.hash="#/"+r}else flash(id);
+}
+(function(){
+  document.getElementById("fcards").append(...FILES.map(f=>h("article",{class:"card",id:f[0],tabindex:"-1"},
+    h("div",{class:"card-head"},h("span",{class:"k big"},f[1]),h("span",{class:"pill"+f[3][1]},f[3][0])),
+    h("div",{class:"meta"},f[2]),
+    h("p",null,html(f[4])), f[6]?h("p",{class:"gloss"},html(f[6])):null, f[7]?f[7].map(([n,t])=>h("details",null,h("summary",null,key(n)),h("pre",{class:"code",dir:"ltr"},t))):null)));
+})();
+
+/* submission diagram */
+(function(){
+  const AUTO="✓ נבדק אוטומטית בבודק העצמי", READ="נבדק בקריאה";
+  const F=(n,d,card,b)=>({n,d,card,b:b||READ});
+  const D=(n,d,kids)=>({n,d,kids,dir:1});
+  const tree=D("הריפו הציבורי שלכם ב-GitHub","הקישור אליו שולחים בטופס ההגשה",[
+    F("README.md","מחליף את ה-README של התבנית: מה בניתם, באיזה כלי ואיך מריצים",null),
+    D("your_solution/","כל מה שאתם כותבים",[
+      D("stage1-single-agent/","שלב 1: הסוכן היחיד",[F("prompt.md","הפרומפט המלא של הסוכן","f-prompt"),F("failure-log.md","לפחות 3 כשלים, עם ציטוט מהפלט","f-failure")]),
+      D("stage2-team-design/","שלב 2: תכנון הצוות",[F("roles.md","טבלת התפקידים של הסוכנים","f-roles"),F("team-diagram.md","דיאגרמת הצוות (או team-diagram.png)","f-teamdiag")]),
+      D("stage3-agents/","שלב 3: תיקייה לכל סוכן",[D("<שם-הסוכן>/","אחת לכל סוכן",[F("agent.md","הגדרת הסוכן","f-agent"),F("test_input.json","קלט של בדיקה","f-agent"),F("test_output.json","הפלט שהתקבל","f-agent")]),
+        {n:"_example-agent/",d:"דוגמה לפורמט בלבד: מעתיקים ממנה ואז מוחקים",dir:1,nobadge:1,card:"f-example-agent"}]),
+      D("stage4-travel-agent/","שלב 4: סוכן הנסיעות",[F("travel-agent.md","ההוראות המלאות של הסוכן הראשי","f-travel"),F("flow.md","תרשים זרימה (או flow.png)","f-flow"),F("rules.md","עצירה, פסילה ופנייה לאדם","f-rules")]),
+      D("outputs/","התוצרים של ההרצות: 8 קבצים",[
+        {scn:[["s1","יוצאים לדרך"],["s2","סוף שבוע עמוס"],["s3","האותיות הקטנות"],["s4","דרישות ההנהלה"]]}]),
+      D("yourProjectCode/","כל תיקיית הפרויקט שכתבתם",[F("README.md","חובה: איך מריצים","f-code-readme"),F(".env.example","חובה: שמות מפתחות בלי ערכים, בלי .env אמיתי","f-env")])
+    ])]);
+  function chip(n,dir){return h("span",dir?{class:"k big dir"}:{class:"k big",style:"direction:rtl;unicode-bidi:isolate;font-family:inherit"},n)}
+  function node(x){
+    if(x.scn) return h("ul",null,x.scn.map(([s,t])=>h("li",null,h("div",{class:"nd scn"},h("b",null,s+": "+t),
+      linkChip("trip_plan_"+s+".json","f-out-plan"),linkChip("trace_"+s+".json","f-out-trace"),h("span",{class:"bdg auto"},AUTO)))));
+    const inner=[chip(x.n,x.dir),h("span",{class:"d"},x.d)];
+    if(!x.dir&&!x.nobadge) inner.push(h("span",{class:"bdg "+(x.b===AUTO?"auto":"read")},x.b));
+    const box=x.card?h("a",{class:"nd"+(x.dir?" dir":""),href:"#"+x.card,title:"מעבר להסבר על הקובץ"},inner):h("div",{class:"nd"+(x.dir?" dir":"")},inner);
+    if(x.card) box.addEventListener("click",e=>{e.preventDefault();goCard(x.card)});
+    if(!x.kids) return h("li",null,box);
+    const det=h("details",{class:"dgd",open:""},h("summary",null,box),h("ul",null,x.kids.map(node)));
+    return h("li",null,det);
+  }
+  function linkChip(n,card){const a=h("a",{href:"#"+card,class:"k big",title:"מעבר להסבר על הקובץ"},n);a.addEventListener("click",e=>{e.preventDefault();goCard(card)});return a}
+  tree.dir=0;
+  document.getElementById("dg-root").append(h("ul",null,node(tree)));
+  const setAll=o=>document.querySelectorAll("#dg-root details.dgd").forEach((d,i)=>{d.open=i===0?true:o});
+  const bar=h("div",{class:"dgbar"},h("button",{type:"button",class:"dgb"},"פתח הכול"),h("button",{type:"button",class:"dgb"},"קבץ הכול"));
+  bar.children[0].addEventListener("click",()=>setAll(true));bar.children[1].addEventListener("click",()=>setAll(false));
+  document.getElementById("dg-root").before(bar);
+})();
+
+/* file finder */
+(function(){
+  const F=FILES.map(f=>[f[0],f[1],f[5]]);
+  const inp=document.getElementById("cb-in"), list=document.getElementById("cb-list"), reply=document.getElementById("cb-reply");
+  let shown=[], cur=-1, idleT;
+  const bot=document.querySelector(".bot");
+  const idle=()=>{clearTimeout(idleT);bot.classList.remove("is-typing")};
+  const typing=()=>{bot.classList.remove("is-happy");bot.classList.add("is-typing");clearTimeout(idleT);idleT=setTimeout(idle,800)};
+  const happy=()=>{idle();bot.classList.remove("is-happy");void bot.offsetWidth;bot.classList.add("is-happy");setTimeout(()=>bot.classList.remove("is-happy"),1400)};
+  function render(){
+    const q=inp.value.trim().toLowerCase();
+    shown=F.filter(f=>!q||(f[1]+" "+f[2]).toLowerCase().includes(q));
+    list.textContent=""; cur=-1;
+    shown.forEach((f,i)=>{const li=h("li",{role:"option",id:"cb-o"+i,"aria-selected":"false"},h("span",{class:"k"},f[1]),h("small",null,f[2]));
+      li.addEventListener("mousedown",e=>e.preventDefault()); li.addEventListener("click",()=>pick(f)); list.append(li);});
+    if(!shown.length) list.append(h("li",{role:"option","aria-disabled":"true","aria-selected":"false"},"לא נמצא קובץ כזה"));
+  }
+  function open(v){ list.hidden=!v; inp.setAttribute("aria-expanded",v?"true":"false"); if(!v) inp.removeAttribute("aria-activedescendant"); }
+  function mark(n){
+    const o=list.children; if(!shown.length) return;
+    cur=(n+shown.length)%shown.length;
+    [...o].forEach((li,i)=>li.setAttribute("aria-selected",i===cur?"true":"false"));
+    inp.setAttribute("aria-activedescendant","cb-o"+cur); o[cur].scrollIntoView({block:"nearest"});
+  }
+  function pick(f){
+    open(false); inp.value=f[1];
+    goCard(f[0]); happy();
+    reply.textContent=""; reply.append("הנה: ", h("span",{class:"num",dir:"ltr"},f[1]));
+  }
+  inp.addEventListener("focus",()=>{render();open(true);typing()});
+  inp.addEventListener("click",()=>{render();open(true)});
+  inp.addEventListener("input",()=>{reply.textContent="";render();open(true);typing()});
+  inp.addEventListener("blur",()=>{open(false);idle()});
+  inp.addEventListener("keydown",e=>{
+    if(e.key==="ArrowDown"){e.preventDefault(); if(list.hidden){render();open(true)} mark(cur+1);}
+    else if(e.key==="ArrowUp"){e.preventDefault(); if(list.hidden){render();open(true)} mark(cur<0?shown.length-1:cur-1);}
+    else if(e.key==="Enter"){ if(!list.hidden){e.preventDefault(); const f=shown[cur>=0?cur:(shown.length===1?0:-1)]; if(f) pick(f);} }
+    else if(e.key==="Escape"){open(false)}
+  });
+})();
+
+
+/* hub + subpages router */
+const ROUTES=[["submit","מה מגישים"],["plan","התוכנית"],["budget","ניהול התקציב"],["human","מתי לערב human in the loop"],["example","צפה בדוגמה"],["files","מדריך הקבצים"]];
+const BASE_TITLE="The Trip Quest";
+var curRoute=null, pendingCard=null;
+function routeOf(el){const p=el.closest(".page");return p?p.dataset.route:"hub"}
+(function(){
+  document.querySelectorAll(".pagetop").forEach(top=>{
+    const r=routeOf(top);
+    const back=h("a",{class:"back",href:"#/"},h("span",{class:"ico","aria-hidden":"true"},"\u2190")," חזרה לכל הנושאים");
+    const ul=h("ul",{class:"sn"},ROUTES.map(([k,t])=>h("li",null,h("a",Object.assign({href:"#/"+k},k===r?{"aria-current":"page"}:{}),t))));
+    top.append(back,h("nav",{"aria-label":"נושאי המדריך"},ul));
+  });
+})();
+function show(r){
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.dataset.route===r));
+  const pg=document.getElementById("p-"+r);
+  document.title=(r==="hub"?pg.dataset.title:pg.dataset.title+" | "+BASE_TITLE);
+  curRoute=r;
+}
+function onHash(){
+  const hs=decodeURIComponent(location.hash||"");
+  let r="hub", anchor=null;
+  const m=hs.match(/^#\/([a-z]+)\/?$/);
+  if(m&&ROUTES.some(x=>x[0]===m[1])) r=m[1];
+  else if(hs.length>1&&hs.slice(0,2)!=="#/"){const el=document.getElementById(hs.slice(1)); if(el){const pr=el.closest(".page");r=pr?pr.dataset.route:(curRoute||"hub");anchor=el}}
+  const first=curRoute===null, changed=r!==curRoute;
+  show(r);
+  if(pendingCard){const id=pendingCard;pendingCard=null;flash(id)}
+  else if(anchor){anchor.scrollIntoView()}
+  else if(changed&&!first){
+    scrollTo(0,0);
+    const f=document.querySelector("#p-"+r+" h1");
+    if(f){if(!f.hasAttribute("tabindex"))f.setAttribute("tabindex","-1");f.focus({preventScroll:true})}
+  }
+}
+addEventListener("hashchange",onHash);
+onHash();
+
+/* print: open all details */
+let was = [];
+addEventListener("beforeprint", () => { was = [...document.querySelectorAll("details")].map(d => d.open); document.querySelectorAll("details").forEach(d => d.open = true); });
+addEventListener("afterprint", () => document.querySelectorAll("details").forEach((d,i) => d.open = was[i]));
+</script>
+</body>
+</html>
