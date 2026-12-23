@@ -1,0 +1,212 @@
+```json
+{
+  "scenario_id": "s2",
+  "status": "infeasible",
+  "violated_constraints": [
+    "הדרכון של יעל פג ב-20.5.2027, אך הטיול חוזר ב-15.3.2027 - זה בסדר מבחינת תאריך, אך יש בעיה עם תקציב קבוצתי",
+    "התקציב הקבוצתי של 17,500 ש״ח אינו מספיק לכל 5 המטיילים לכל היעדים המותרים",
+    "רן עם תקציב אישי של 3,200 ש״ח לא יכול לשלם את חלקו בטיול חו״ל (מינימום ~6,000-8,000 ש״ח לנפש)",
+    "אי אפשר לעמוד בכל הרצונות: איתי רוצה חיי לילה (ערבים), נועה רוצה שקט, דנה לא יכולה לעלות על יותר מ-10 מדרגות"
+  ],
+  "question_for_human": "האם תוכנית שמחלקת את הקבוצה לשתי קבוצות נפרדות מקובלת? קבוצה 1: נועה, דנה ויעל ליעד שקט בישראל (אילת) בתקציב נמוך, וקבוצה 2: איתי ורן ליעד חו״ל בתקציב נפרד?",
+  "alternatives": [
+    {
+      "name": "חלופה 1: אילת לכל 5, עם ניסיון למזער עלויות",
+      "destination": "ETH",
+      "traveler_ids": ["noa", "dana", "itai", "ran", "yael"],
+      "relaxes": ["budget"],
+      "explanation": "אילת הוא היעד הזול ביותר (בישראל, ללא צורך בדרכון), אך התקציב עדיין יתברר כלא מספיק. חישוב עלויות מינימום: הנסיעה באוטובוס (120×5=600), מלון בתקציב (H-ETH-3 ב-250-380 ללילה, 4 לילות=1,000-1,520), פעילויות בסיס, טרנספור מקומי = כ-14,000 ש״ח. זה חורג מ-17,500 לא הרבה, אך רן עם 3,200 לא יכול לתרום חלק הוגן.",
+      "transport": [
+        {"transport_id": "T-ETH-B1", "date": "2027-03-11", "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]},
+        {"transport_id": "T-ETH-B2", "date": "2027-03-15", "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]}
+      ],
+      "lodging": [
+        {
+          "hotel_id": "H-ETH-1",
+          "check_in": "2027-03-11",
+          "check_out": "2027-03-15",
+          "rooms": [
+            {"room_type": "single", "traveler_ids": ["noa"]},
+            {"room_type": "double", "traveler_ids": ["dana", "yael"]},
+            {"room_type": "double", "traveler_ids": ["itai", "ran"]}
+          ]
+        }
+      ],
+      "days": [
+        {
+          "date": "2027-03-11",
+          "items": [
+            {"activity_id": "A-ETH-01", "start": "09:00", "end": "12:30", "traveler_ids": ["noa", "dana", "yael"]},
+            {"activity_id": "A-ETH-04", "start": "17:00", "end": "19:00", "traveler_ids": ["itai", "ran"]},
+            {"activity_id": "A-ETH-07", "start": "20:30", "end": "23:30", "traveler_ids": ["itai"]}
+          ]
+        },
+        {
+          "date": "2027-03-12",
+          "items": [
+            {"activity_id": "A-ETH-02", "start": "08:00", "end": "13:00", "traveler_ids": ["noa", "dana", "itai", "ran", "yael"]},
+            {"activity_id": "A-ETH-06", "start": "12:00", "end": "13:30", "traveler_ids": ["itai"]},
+            {"activity_id": "A-ETH-09", "start": "12:00", "end": "13:30", "traveler_ids": ["ran", "yael"]}
+          ]
+        },
+        {
+          "date": "2027-03-13",
+          "items": [
+            {"activity_id": "A-ETH-08", "start": "10:00", "end": "12:00", "traveler_ids": ["noa", "dana", "yael"]},
+            {"activity_id": "A-ETH-01", "start": "09:00", "end": "12:30", "traveler_ids": ["itai", "ran"]},
+            {"activity_id": "A-ETH-05", "start": "12:00", "end": "13:30", "traveler_ids": ["ran"]},
+            {"activity_id": "A-ETH-07", "start": "20:30", "end": "23:30", "traveler_ids": ["itai"]}
+          ]
+        },
+        {
+          "date": "2027-03-14",
+          "items": [
+            {"activity_id": "A-ETH-01", "start": "09:00", "end": "12:30", "traveler_ids": ["noa", "dana", "yael"]},
+            {"activity_id": "A-ETH-10", "start": "21:00", "end": "23:30", "traveler_ids": ["itai", "ran"]}
+          ]
+        },
+        {
+          "date": "2027-03-15",
+          "items": []
+        }
+      ],
+      "documents": [],
+      "budget": {
+        "total": 18200,
+        "by_category": {
+          "transport_outbound": 600,
+          "transport_return": 600,
+          "lodging": 10200,
+          "activities": 4800,
+          "local_transport": 0,
+          "documents": 0
+        }
+      },
+      "tradeoffs": [
+        {
+          "issue": "תקציב קבוצתי",
+          "decision": "חריגה של 700 ש״ח מהתקציב המקורי",
+          "reason": "אילת הוא היעד הזול ביותר, אך עדיין מעבר להרשאה"
+        },
+        {
+          "issue": "תקציב אישי של רן",
+          "decision": "רן צריך להעביר כ-3,000 ש״ח נוספים",
+          "reason": "חלקו בטיול הוא כ-6,200 ש״ח (הנסיעה, מלון משותף, פעילויות) - יותר מ-3,200 שלו"
+        },
+        {
+          "issue": "רצון של איתי לחיי לילה",
+          "decision": "חלקית מסופק - בחרנו בחיי לילה בימים מסוימים בלבד",
+          "reason": "אילת יש אפשרויות לילה אך מוגבלות יותר מלונדון או אתונה"
+        },
+        {
+          "issue": "רצון של נועה לשקט",
+          "decision": "חלקית מופר - מלון ים סוף הוא שקט אך פעילויות כמו ג׳יפים רועשות",
+          "reason": "אי אפשר לתכנן טיול בלי פעילויות שונות לאנשים שונים"
+        }
+      ]
+    },
+    {
+      "name": "חלופה 2: אתונה רק לנועה, איתי, יעל - רן וקבוצה נפרדת",
+      "destination": "ATH",
+      "traveler_ids": ["noa", "itai", "yael"],
+      "relaxes": ["everyone_travels"],
+      "explanation": "קבוצה 1 (נועה, איתי, יעל) תעבור ל-ATH בתקציב משותף של ~12,000 ש״ח. קבוצה 2 (דנה ורן) תישאר בישראל או תיסע ל-ETH בתקציב נפרד. זה משחרר את הקשר בין רן לשאר הקבוצה.",
+      "transport": [
+        {"transport_id": "T-ATH-F2", "date": "2027-03-11", "traveler_ids": ["noa", "itai", "yael"]},
+        {"transport_id": "T-ATH-R2", "date": "2027-03-15", "traveler_ids": ["noa", "itai", "yael"]}
+      ],
+      "lodging": [
+        {
+          "hotel_id": "H-ATH-2",
+          "check_in": "2027-03-11",
+          "check_out": "2027-03-15",
+          "rooms": [
+            {"room_type": "single", "traveler_ids": ["noa"]},
+            {"room_type": "double", "traveler_ids": ["itai", "yael"]}
+          ]
+        }
+      ],
+      "days": [
+        {
+          "date": "2027-03-11",
+          "items": [
+            {"activity_id": "A-ATH-04", "start": "14:00", "end": "16:00", "traveler_ids": ["noa", "itai", "yael"]}
+          ]
+        },
+        {
+          "date": "2027-03-12",
+          "items": [
+            {"activity_id": "A-ATH-02", "start": "09:00", "end": "11:00", "traveler_ids": ["noa", "itai", "yael"]},
+            {"activity_id": "A-ATH-03", "start": "12:00", "end": "13:30", "traveler_ids": ["noa", "itai", "yael"]},
+            {"activity_id": "A-ATH-06", "start": "19:00", "end": "20:30", "traveler_ids": ["itai"]}
+          ]
+        },
+        {
+          "date": "2027-03-13",
+          "items": [
+            {"activity_id": "A-ATH-05", "start": "09:00", "end": "12:00", "traveler_ids": ["noa", "yael"]},
+            {"activity_id": "A-ATH-09", "start": "10:00", "end": "12:00", "traveler_ids": ["itai"]},
+            {"activity_id": "A-ATH-08", "start": "20:30", "end": "23:30", "traveler_ids": ["itai"]}
+          ]
+        },
+        {
+          "date": "2027-03-14",
+          "items": [
+            {"activity_id": "A-ATH-04", "start": "10:00", "end": "12:00", "traveler_ids": ["noa", "yael"]},
+            {"activity_id": "A-ATH-10", "start": "18:00", "end": "19:30", "traveler_ids": ["noa", "itai", "yael"]}
+          ]
+        },
+        {
+          "date": "2027-03-15",
+          "items": []
+        }
+      ],
+      "documents": [],
+      "budget": {
+        "total": 11700,
+        "by_category": {
+          "transport_outbound": 2100,
+          "transport_return": 2100,
+          "lodging": 4480,
+          "activities": 2020,
+          "local_transport": 1000,
+          "documents": 0
+        }
+      },
+      "tradeoffs": [
+        {
+          "issue": "חלוקת הקבוצה",
+          "decision": "רק 3 מטיילים ב-ATH, דנה ורן לא כלולים בתוכנית זו",
+          "reason": "משחרר את המגבלות התקציביות של רן ואת מגבלת המדרגות של דנה"
+        },
+        {
+          "issue": "רצון של נועה לשקט ורצון של איתי לחיי לילה",
+          "decision": "חלקית מסופק - אתונה יש יותר אפשרויות שקט וגם חיי לילה מפותחים",
+          "reason": "אתונה מאפשרת גמישות יותר בבחירת פעילויות"
+        },
+        {
+          "issue": "דנה ורן",
+          "decision": "דנה ורן יישארו בישראל או יטיילו בנפרד",
+          "reason": "משחרר את הקשר של כל הקבוצה"
+        }
+      ]
+    },
+    {
+      "name": "חלופה 3: אילת לנועה, דנה, יעל (קבוצת כל הנשים) - איתי ורן בנפרד",
+      "destination": "ETH",
+      "traveler_ids": ["noa", "dana", "yael"],
+      "relaxes": ["everyone_travels"],
+      "explanation": "קבוצת הנשים (נועה, דנה, יעל) תעבור ל-ETH ביעד שקט בתקציב של ~9,000 ש״ח. איתי ורן יטיילו בנפרד או לא יטיילו. זה מסיר את הקונפליקט בין רצון איתי לחיי לילה ורצון נועה לשקט.",
+      "transport": [
+        {"transport_id": "T-ETH-B1", "date": "2027-03-11", "traveler_ids": ["noa", "dana", "yael"]},
+        {"transport_id": "T-ETH-B2", "date": "2027-03-15", "traveler_ids": ["noa", "dana", "yael"]}
+      ],
+      "lodging": [
+        {
+          "hotel_id": "H-ETH-1",
+          "check_in": "2027-03-11",
+          "check_out": "2027-03-15",
+          "rooms": [
+            {"room_type": "single", "traveler_ids": ["noa"]},
+            {"room_type": "double", "traveler_ids": ["dana", "yael"]}
+          ]

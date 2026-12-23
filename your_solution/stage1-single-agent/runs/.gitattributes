@@ -1,0 +1,2 @@
+# Preserve original model response bytes for the recorded SHA-256 hashes.
+**/response.txt -text
