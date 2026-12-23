@@ -13,6 +13,9 @@ Direction = Literal["outbound", "return"]
 RoomType = Literal["single", "double"]
 Relaxation = Literal["budget", "passport", "abroad_only", "everyone_travels"]
 TraceAction = Literal["propose", "veto", "revise", "approve", "escalate"]
+AgentName = Literal["travel_agent", "logistics", "itinerary", "budget"]
+AgentTask = Literal["propose", "review", "revise", "decide"]
+PlanningRound = Annotated[int, Field(ge=1, le=3)]
 TimeOfDay = Annotated[str, StringConstraints(pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")]
 Money = Annotated[int | float, Field(ge=0)]
 NonNegativeInt = Annotated[int, Field(ge=0)]
@@ -248,23 +251,105 @@ TripPlan = Annotated[FeasiblePlan | InfeasiblePlan, Field(discriminator="status"
 
 
 class ConstraintViolation(TravelModel):
-    constraint: str
-    message: str
+    constraint: str = Field(min_length=1)
+    message: str = Field(min_length=1)
     traveler_id: str | None = None
     item_id: str | None = None
+    date: Date | None = None
     expected: str | None = None
     actual: str | None = None
 
 
+class RevisionSuggestion(TravelModel):
+    target_agent: AgentName
+    constraint: str = Field(min_length=1)
+    message: str = Field(min_length=1)
+    item_id: str | None = None
+    replacement_id: str | None = None
+
+
+Context = TypeVar("Context")
 Payload = TypeVar("Payload")
 
 
-class AgentResult(TravelModel, Generic[Payload]):
-    agent: str
-    action: Literal["propose", "veto", "revise", "approve", "escalate"]
-    summary: str
+class AgentRequest(TravelModel, Generic[Context]):
+    scenario_id: str = Field(min_length=1)
+    request_id: str = Field(min_length=1)
+    agent: AgentName
+    task: AgentTask
+    round: PlanningRound
+    plan_version: NonNegativeInt
+    relaxes: list[Relaxation] = Field(default_factory=list)
+    context: Context
+    feedback: list[ConstraintViolation] = Field(default_factory=list)
+    suggestions: list[RevisionSuggestion] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_task(self) -> "AgentRequest[Context]":
+        if (self.task == "decide") != (self.agent == "travel_agent"):
+            raise ValueError("The decide task belongs to the travel agent")
+        return self
+
+
+class AgentDecision(TravelModel, Generic[Payload]):
+    """Decision content returned by a model before adding trusted request metadata."""
+
+    action: TraceAction
+    summary: str = Field(min_length=1)
     payload: Payload | None = None
     violations: list[ConstraintViolation] = Field(default_factory=list)
+    suggestions: list[RevisionSuggestion] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_action(self) -> "AgentDecision[Payload]":
+        if self.action in ("propose", "revise") and self.payload is None:
+            raise ValueError("A proposal or revision requires a payload")
+        if self.action == "veto" and not self.violations:
+            raise ValueError("A veto requires at least one constraint violation")
+        if self.action == "approve" and self.violations:
+            raise ValueError("An approval cannot contain unresolved violations")
+        return self
+
+
+class AgentResult(AgentDecision[Payload], Generic[Payload]):
+    """A decision associated with the request and plan version it evaluated."""
+
+    scenario_id: str = Field(min_length=1)
+    request_id: str = Field(min_length=1)
+    agent: AgentName
+    round: PlanningRound
+    plan_version: NonNegativeInt
+
+    @model_validator(mode="after")
+    def validate_escalation(self) -> "AgentResult[Payload]":
+        if self.action == "escalate" and self.agent != "travel_agent":
+            raise ValueError("Only the travel agent can escalate to the human")
+        return self
+
+    @classmethod
+    def from_request(
+        cls, request: AgentRequest, decision: AgentDecision[Payload]
+    ) -> "AgentResult[Payload]":
+        allowed_actions = {
+            "propose": ("propose", "veto"),
+            "review": ("approve", "veto"),
+            "revise": ("revise", "veto"),
+            "decide": ("propose", "revise", "veto", "approve", "escalate"),
+        }
+        if decision.action not in allowed_actions[request.task]:
+            raise ValueError(f"Action {decision.action!r} is invalid for task {request.task!r}")
+        return cls(
+            scenario_id=request.scenario_id,
+            request_id=request.request_id,
+            agent=request.agent,
+            round=request.round,
+            plan_version=request.plan_version,
+            action=decision.action,
+            summary=decision.summary,
+            payload=decision.payload,
+            violations=decision.violations,
+            suggestions=decision.suggestions,
+        )
 
 
 class TraceEvent(TravelModel):
@@ -272,4 +357,4 @@ class TraceEvent(TravelModel):
     agent: str
     action: TraceAction
     summary: str
-    round: int = Field(ge=1, le=3)
+    round: PlanningRound
