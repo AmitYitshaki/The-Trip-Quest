@@ -1,0 +1,5 @@
+boto3==1.45.5
+pydantic==2.14.4
+python-dotenv==1.2.4
+jsonschema==4.26.0
+pytest==9.2.0
