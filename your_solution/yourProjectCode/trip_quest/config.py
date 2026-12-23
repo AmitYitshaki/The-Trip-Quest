@@ -14,6 +14,7 @@ DATA_DIR = INSTRUCTIONS_DIR / "data"
 SCENARIOS_DIR = INSTRUCTIONS_DIR / "scenarios"
 OUTPUT_FORMAT_DIR = INSTRUCTIONS_DIR / "output-format"
 OUTPUT_DIR = REPO_ROOT / "your_solution" / "outputs"
+BASELINE_RUNS_DIR = REPO_ROOT / "your_solution" / "stage1-single-agent" / "runs"
 
 
 @dataclass(frozen=True)

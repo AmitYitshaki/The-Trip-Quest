@@ -1,0 +1,16 @@
+{
+  "scenario_id": "s2",
+  "stop_reason": "max_tokens",
+  "raw_response_sha256": "fbaa4f0a4c4e87f84e68829c813c8a720c8ac74c43c843cdcaa8c37bd4ef0c5f",
+  "raw_json_valid": false,
+  "raw_json_error": "Expecting value: line 1 column 1 (char 0)",
+  "parse_method": "removed_markdown_fence",
+  "parse_error": "Expecting ',' delimiter: line 211 column 12 (char 9004)",
+  "decoded": false,
+  "plan_status": null,
+  "official_fact_check": {
+    "status": "not_run",
+    "failures": [],
+    "warnings": []
+  }
+}

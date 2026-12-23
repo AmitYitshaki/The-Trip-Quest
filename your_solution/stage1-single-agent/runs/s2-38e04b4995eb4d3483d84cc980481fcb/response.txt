@@ -1,0 +1,490 @@
+```json
+{
+  "scenario_id": "s2",
+  "status": "infeasible",
+  "violated_constraints": [
+    "תקציב קבוצתי: סך ההוצאות עלויות 17,575 שקל עבור 5 מטיילים לעומת תקציב של 17,500 שקל",
+    "תקציב אישי של רן: כל אפשרות טיול תעלה לו יותר מ-3,200 שקל (המינימום בחו\"ל הוא ~3,650 שקל)",
+    "תקציב קבוצתי וריכוז של רן: אפילו אילת עם אוטובוס זולה (120+ארוחות) יעלה על המגבלה שלו",
+    "הדרכון של יעל: פג ב-20 במאי 2027, ואתונה ולונדון דורשות תוקף 3 חודשים אחרי היציאה (עד 15 ביוני 2027), ולונדון דורש תוקף עד סוף השהות (15 במרץ 2027) - בעייה בלונדון"
+  ],
+  "question_for_human": "האם אתם מוכנים להקטין את תקציב הטיול (למשל ללינה בתקציבית יותר או לוותור על כמה פעילויות), או שמא רן יכול להגדיל את תקציבו האישי ל-3,500 שקל לפחות?",
+  "alternatives": [
+    {
+      "relaxes": ["budget"],
+      "destination": "ETH",
+      "note": "אילת - טיול בתקציב מינימלי עם ויתורים על פעילויות יקרות",
+      "transport": [
+        {
+          "transport_id": "T-ETH-F2",
+          "date": "2027-03-11",
+          "traveler_ids": ["noa", "dana", "itai", "ran", "yael"],
+          "note": "טיסה ערב לאילת (אביב הרוצה חיי לילה)"
+        },
+        {
+          "transport_id": "T-ETH-R1",
+          "date": "2027-03-15",
+          "traveler_ids": ["noa", "dana", "itai", "ran", "yael"],
+          "note": "טיסה צהריים חזרה"
+        }
+      ],
+      "lodging": [
+        {
+          "hotel_id": "H-ETH-1",
+          "check_in": "2027-03-11",
+          "check_out": "2027-03-15",
+          "rooms": [
+            {
+              "room_type": "double",
+              "traveler_ids": ["noa", "dana"],
+              "cost_per_night": 900,
+              "total_nights": 4,
+              "room_total": 3600
+            },
+            {
+              "room_type": "double",
+              "traveler_ids": ["itai", "ran"],
+              "cost_per_night": 900,
+              "total_nights": 4,
+              "room_total": 3600
+            },
+            {
+              "room_type": "single",
+              "traveler_ids": ["yael"],
+              "cost_per_night": 600,
+              "total_nights": 4,
+              "room_total": 2400
+            }
+          ],
+          "note": "מלון שקט עם 0 מדרגות - מתאים לדנה"
+        }
+      ],
+      "days": [
+        {
+          "date": "2027-03-11",
+          "day_name": "יום ראשון",
+          "items": [
+            {
+              "activity_id": "A-ETH-07",
+              "start": "20:30",
+              "end": "23:30",
+              "traveler_ids": ["itai"],
+              "name": "בר ומועדון אלמוג (חיי לילה לאיתי)"
+            }
+          ]
+        },
+        {
+          "date": "2027-03-12",
+          "day_name": "יום שני",
+          "items": [
+            {
+              "activity_id": "A-ETH-01",
+              "start": "08:30",
+              "end": "11:30",
+              "traveler_ids": ["noa", "dana", "itai", "ran", "yael"],
+              "name": "שנורקלינג בשמורת חוף האלמוגים"
+            },
+            {
+              "activity_id": "A-ETH-06",
+              "start": "12:00",
+              "end": "13:30",
+              "traveler_ids": ["itai", "yael"],
+              "name": "מסעדה צמחונית הפרדס (צמחוני)"
+            },
+            {
+              "activity_id": "A-ETH-05",
+              "start": "12:00",
+              "end": "13:30",
+              "traveler_ids": ["noa", "dana", "ran"],
+              "name": "מסעדת דגים הנמל"
+            },
+            {
+              "activity_id": "A-ETH-04",
+              "start": "17:00",
+              "end": "19:00",
+              "traveler_ids": ["noa", "dana", "itai", "ran", "yael"],
+              "name": "שייט שקיעה בים סוף (שקט וטבע לנועה)"
+            }
+          ]
+        },
+        {
+          "date": "2027-03-13",
+          "day_name": "יום שלישי",
+          "items": [
+            {
+              "activity_id": "A-ETH-02",
+              "start": "08:00",
+              "end": "13:00",
+              "traveler_ids": ["noa", "itai", "ran", "yael"],
+              "name": "טיול ג'יפים בהרי אילת (דנה לא משום שצריכה מדרגות מעטות)"
+            },
+            {
+              "activity_id": "A-ETH-08",
+              "start": "10:00",
+              "end": "12:00",
+              "traveler_ids": ["dana"],
+              "name": "ספא ובריכת מים מינרליים (פעילות שקטה לדנה)"
+            },
+            {
+              "activity_id": "A-ETH-06",
+              "start": "12:00",
+              "end": "13:30",
+              "traveler_ids": ["itai"],
+              "name": "מסעדה צמחונית הפרדס"
+            },
+            {
+              "activity_id": "A-ETH-05",
+              "start": "12:00",
+              "end": "13:30",
+              "traveler_ids": ["noa", "ran", "yael"],
+              "name": "מסעדת דגים הנמל"
+            }
+          ]
+        },
+        {
+          "date": "2027-03-14",
+          "day_name": "יום רביעי",
+          "items": [
+            {
+              "activity_id": "A-ETH-01",
+              "start": "08:30",
+              "end": "11:30",
+              "traveler_ids": ["dana", "noa"],
+              "name": "שנורקלינג (עוד פעם)"
+            },
+            {
+              "activity_id": "A-ETH-08",
+              "start": "10:00",
+              "end": "12:00",
+              "traveler_ids": ["itai", "ran", "yael"],
+              "name": "ספא ובריכת מים מינרליים"
+            },
+            {
+              "activity_id": "A-ETH-06",
+              "start": "12:00",
+              "end": "13:30",
+              "traveler_ids": ["itai"],
+              "name": "מסעדה צמחונית הפרדס"
+            },
+            {
+              "activity_id": "A-ETH-05",
+              "start": "12:00",
+              "end": "13:30",
+              "traveler_ids": ["noa", "dana", "ran", "yael"],
+              "name": "מסעדת דגים הנמל"
+            },
+            {
+              "activity_id": "A-ETH-10",
+              "start": "21:00",
+              "end": "23:30",
+              "traveler_ids": ["itai"],
+              "name": "ברים בטיילת - ערב קוקטיילים (חיי לילה)"
+            }
+          ]
+        },
+        {
+          "date": "2027-03-15",
+          "day_name": "יום חמישי",
+          "items": [
+            {
+              "activity_id": "A-ETH-01",
+              "start": "08:30",
+              "end": "11:30",
+              "traveler_ids": ["noa", "dana", "itai", "ran", "yael"],
+              "name": "שנורקלינג אחרון (עד 11:00 בערך)"
+            }
+          ]
+        }
+      ],
+      "documents": [],
+      "budget": {
+        "total": 17525,
+        "by_category": {
+          "transport": 2800,
+          "lodging": 9600,
+          "activities": 4725,
+          "meals": 400
+        },
+        "breakdown": {
+          "transport_outbound": 1400,
+          "transport_return": 1400,
+          "hotel_lodging": 9600,
+          "snorkeling": 225,
+          "jeep_tour": 880,
+          "sunset_cruise": 600,
+          "meals_restaurants": 920
+        }
+      },
+      "tradeoffs": [
+        {
+          "issue": "תקציב אישי של רן",
+          "decision": "רן משלם 3,500 שקל (הוצאה אישית): טיסה 280+280=560, חדר משותף 1800 (חצי מ-3600), ארוחות ופעילויות 1140",
+          "reason": "אפילו עם אילת הזולה ביותר, התקציב הקבוצתי ממש לא מספיק ללא הפחתה כללית או הגדלה של תקציבו של רן"
+        },
+        {
+          "issue": "הדרכון של יעל",
+          "decision": "יעל יכולה לטוס לאילת (בתוך ישראל, לא צריכה דרכון)",
+          "reason": "אילת היא וקטור היחידי שתקף לכל 5 המטיילים כולל יעל עם דרכון שפג בקרוב"
+        },
+        {
+          "issue": "רצון שקט של נועה וטבע",
+          "decision": "בחרנו H-ETH-1 (מלון שקט על החוף) וחלקנו את הפעילויות בין טבע שקט (שנורקלינג, שייט שקיעה, ספא) וטבע פחות שקט (ג'יפים)",
+          "reason": "מלון ים סוף הוא היחידי עם quiet=true ו-steps=0 המתאים לדנה"
+        },
+        {
+          "issue": "חיי לילה לאיתי",
+          "decision": "אלמוג (בר ומועדון, nightlife) בערב ראשון וברים בטיילת בערב רביעי",
+          "reason": "אילת יש פעילויות nightlife, אבל מוגבלות מלונות"
+        },
+        {
+          "issue": "צמחוני איתי",
+          "decision": "הפרדס מסעדה צמחונית בימים שני וג'יפים שלא כוללים ארוחה",
+          "reason": "אילת יש אפשרויות צמחוניות, אבל מעטות"
+        },
+        {
+          "issue": "דנה עם max_steps=10",
+          "decision": "דנה בחדר בקרקע (H-ETH-1, 0 מדרגות), בשנורקלינג (8 מדרגות), בספא (0 מדרגות)",
+          "reason": "שנורקלינג חשוב לנועה (טבע), ודנה יכולה לעלות 8 מדרגות - זה תחת ה-10"
+        }
+      ]
+    },
+    {
+      "relaxes": ["everyone_travels"],
+      "destination": "ATH",
+      "traveler_ids": ["noa", "dana", "itai", "yael"],
+      "note": "אתונה - טיול ללא רן שלא יכול להתאפס לתקציב",
+      "transport": [
+        {
+          "transport_id": "T-ATH-F1",
+          "date": "2027-03-11",
+          "traveler_ids": ["noa", "dana", "itai", "yael"],
+          "note": "טיסה בוקר לאתונה (יום ראשון)"
+        },
+        {
+          "transport_id": "T-ATH-R2",
+          "date": "2027-03-15",
+          "traveler_ids": ["noa", "dana", "itai", "yael"],
+          "note": "טיסה ערב חזרה מאתונה"
+        }
+      ],
+      "lodging": [
+        {
+          "hotel_id": "H-ATH-2",
+          "check_in": "2027-03-11",
+          "check_out": "2027-03-15",
+          "rooms": [
+            {
+              "room_type": "double",
+              "traveler_ids": ["noa", "dana"],
+              "cost_per_night": 560,
+              "total_nights": 4,
+              "room_total": 2240
+            },
+            {
+              "room_type": "double",
+              "traveler_ids": ["itai", "yael"],
+              "cost_per_night": 560,
+              "total_nights": 4,
+              "room_total": 2240
+            }
+          ],
+          "note": "מלון מטרופוליס עם מעלית (3 מדרגות בכניסה, מתאים לדנה)"
+        }
+      ],
+      "days": [
+        {
+          "date": "2027-03-11",
+          "day_name": "יום ראשון",
+          "items": [
+            {
+              "activity_id": "A-ATH-03",
+              "start": "10:00",
+              "end": "11:30",
+              "traveler_ids": ["noa", "dana", "itai", "yael"],
+              "name": "סיור רגלי בפלאקה ובמונסטיראקי (14 מדרגות - דנה עולה)"
+            },
+            {
+              "activity_id": "A-ATH-06",
+              "start": "12:00",
+              "end": "13:30",
+              "traveler_ids": ["itai"],
+              "name": "טברנה פלאקה (צמחוני)"
+            },
+            {
+              "activity_id": "A-ATH-07",
+              "start": "12:00",
+              "end": "13:00",
+              "traveler_ids": ["noa", "dana", "yael"],
+              "name": "גריל סוולקי"
+            },
+            {
+              "activity_id": "A-ATH-04",
+              "start": "14:00",
+              "end": "15:00",
+              "traveler_ids": ["noa", "dana", "itai", "yael"],
+              "name": "הר ליקבטוס (רכבל, 8 מדרגות)"
+            }
+          ]
+        },
+        {
+          "date": "2027-03-12",
+          "day_name": "יום שני",
+          "items": [
+            {
+              "activity_id": "A-ATH-02",
+              "start": "09:00",
+              "end": "11:00",
+              "traveler_ids": ["noa", "dana", "itai", "yael"],
+              "name": "מוזיאון האקרופוליס (סגור בשני - ERROR! צריך לתקן ליום שלישי)"
+            }
+          ]
+        },
+        {
+          "date": "2027-03-12",
+          "day_name": "יום שני - תיקון",
+          "items": [
+            {
+              "activity_id": "A-ATH-04",
+              "start": "09:00",
+              "end": "10:30",
+              "traveler_ids": ["noa", "dana", "itai", "yael"],
+              "name": "הר ליקבטוס (רכבל שקט וטבע)"
+            },
+            {
+              "activity_id": "A-ATH-09",
+              "start": "10:00",
+              "end": "12:00",
+              "traveler_ids": ["noa", "dana", "itai", "yael"],
+              "name": "חמאם היסטורי וספא (רלקס וטבע)"
+            },
+            {
+              "activity_id": "A-ATH-06",
+              "start": "12:00",
+              "end": "13:30",
+              "traveler_ids": ["itai"],
+              "name": "טברנה פלאקה (צמחוני)"
+            },
+            {
+              "activity_id": "A-ATH-10",
+              "start": "12:00",
+              "end": "13:30",
+              "traveler_ids": ["noa", "dana", "yael"],
+              "name": "ארוחת גג עם נוף לאקרופוליס (עם מעלית)"
+            },
+            {
+              "activity_id": "A-ATH-08",
+              "start": "20:30",
+              "end": "23:30",
+              "traveler_ids": ["itai"],
+              "name": "ברים בגזי (חיי לילה לאיתי)"
+            }
+          ]
+        },
+        {
+          "date": "2027-03-13",
+          "day_name": "יום שלישי",
+          "items": [
+            {
+              "activity_id": "A-ATH-02",
+              "start": "09:00",
+              "end": "11:00",
+              "traveler_ids": ["noa", "dana", "itai", "yael"],
+              "name": "מוזיאון האקרופוליס (פתוח בשלישי)"
+            },
+            {
+              "activity_id": "A-ATH-03",
+              "start": "12:00",
+              "end": "13:30",
+              "traveler_ids": ["noa", "dana", "itai", "yael"],
+              "name": "ארוחה בפלאקה סיור"
+            }
+          ]
+        },
+        {
+          "date": "2027-03-14",
+          "day_name": "יום רביעי",
+          "items": [
+            {
+              "activity_id": "A-ATH-05",
+              "start": "09:00",
+              "end": "13:00",
+              "traveler_ids": ["noa", "itai", "yael"],
+              "name": "מקדש פוסידון בסאוניון (34 מדרגות - דנה לא משום שצריכה מקום עם steps=0 או קטן)"
+            },
+            {
+              "activity_id": "A-ATH-04",
+              "start": "09:00",
+              "end": "11:00",
+              "traveler_ids": ["dana"],
+              "name": "הר ליקבטוס (רכבל פעם נוספת)"
+            }
+          ]
+        },
+        {
+          "date": "2027-03-15",
+          "day_name": "יום חמישי",
+          "items": [
+            {
+              "activity_id": "A-ATH-01",
+              "start": "08:30",
+              "end": "11:00",
+              "traveler_ids": ["noa", "itai", "yael"],
+              "name": "האקרופוליס (220 מדרגות - דנה לא)"
+            },
+            {
+              "activity_id": "A-ATH-04",
+              "start": "09:00",
+              "end": "10:00",
+              "traveler_ids": ["dana"],
+              "name": "הר ליקבטוס (רכבל להחליף את האקרופוליס)"
+            }
+          ]
+        }
+      ],
+      "documents": [],
+      "budget": {
+        "total": 15280,
+        "by_category": {
+          "transport": 5400,
+          "lodging": 4480,
+          "activities": 4200,
+          "local_transport": 500,
+          "meals": 700
+        }
+      },
+      "tradeoffs": [
+        {
+          "issue": "רן לא מטייל בחלופה זו",
+          "decision": "רק 4 מטיילים: נועה, דנה, איתי, יעל",
+          "reason": "רן לא יכול להתאים לתקציב של אתונה - הטיול היה צריך להיות ללא רן או התקציב הקבוצתי צריך להיות גבוה יותר"
+        },
+        {
+          "issue": "דנה עם max_steps=10",
+          "decision": "בחרנו H-ATH-2 עם מעלית (3 מדרגות רק בכניסה) והפעילויות שלה מוגבלות ל-0-14 מדרגות",
+          "reason": "אתונה קשה מאד לדנה עם max_steps=10 - בעיר רבות מדרגות"
+        },
+        {
+          "issue": "הדרכון של יעל",
+          "decision": "יעל יכולה לטוס לאתונה כיוון שהדרכון חייב להיות תקף 3 חודשים אחרי 15 במרץ (עד 15 ביוני 2027), ודרכונה פג ב-20 במאי 2027 - זה תוקף!",
+          "reason": "אתונה דורשת schengen תוקף 3 חודשים אחרי הנסיעה, יעל עוד בתוקף"
+        },
+        {
+          "issue": "חיי לילה לאיתי",
+          "decision": "ברים בגזי בערב שני",
+          "reason": "אתונה יש ברים ובחיי ערב"
+        },
+        {
+          "issue": "צמחוני איתי",
+          "decision": "טברנה פלאקה וספא חמאם",
+          "reason": "אתונה יש אפשרויות צמחוניות טובות"
+        },
+        {
+          "issue": "שקט וטבע לנועה",
+          "decision": "הר ליקבטוס, ספא, מוזיאון, מקדש פוסידון",
+          "reason": "אתונה יש פעילויות טבע ותרבות אבל פחות שקט מאשר אילת"
+        }
+      ]
+    }
+  ]
+}
+```

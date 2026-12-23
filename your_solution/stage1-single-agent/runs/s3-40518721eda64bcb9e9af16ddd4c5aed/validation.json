@@ -1,0 +1,42 @@
+{
+  "scenario_id": "s3",
+  "stop_reason": "end_turn",
+  "raw_response_sha256": "42dbd6d79a152c16f3b90f4721a93a140a2d660a21543fb21739e1ce09720223",
+  "raw_json_valid": false,
+  "raw_json_error": "Expecting value: line 1 column 1 (char 0)",
+  "parse_method": "removed_markdown_fence",
+  "parse_error": null,
+  "decoded": true,
+  "plan_status": "infeasible",
+  "official_fact_check": {
+    "status": "failed",
+    "failures": [
+      "alternative 1: timing: נועה מגיע/ה רק בשעה 13:30 (כולל העברה), ו-A-ETH-01 מתחילה ב-08:30",
+      "alternative 1: timing: איתי מגיע/ה רק בשעה 13:30 (כולל העברה), ו-A-ETH-01 מתחילה ב-08:30",
+      "alternative 1: activity: מטייל לא מוכר ב-A-ETH-01: \"run\"",
+      "alternative 1: timing: יעל מגיע/ה רק בשעה 13:30 (כולל העברה), ו-A-ETH-01 מתחילה ב-08:30",
+      "alternative 1: timing: איתי מגיע/ה רק בשעה 13:30 (כולל העברה), ו-A-ETH-06 מתחילה ב-12:00",
+      "alternative 1: timing: נועה מגיע/ה רק בשעה 13:30 (כולל העברה), ו-A-ETH-05 מתחילה ב-12:00",
+      "alternative 1: timing: דנה מגיע/ה רק בשעה 13:30 (כולל העברה), ו-A-ETH-05 מתחילה ב-12:00",
+      "alternative 1: timing: רן מגיע/ה רק בשעה 13:30 (כולל העברה), ו-A-ETH-05 מתחילה ב-12:00",
+      "alternative 1: timing: יעל מגיע/ה רק בשעה 13:30 (כולל העברה), ו-A-ETH-05 מתחילה ב-12:00",
+      "alternative 1: activity: A-ETH-04 דורשת לפחות 120 דקות",
+      "alternative 1: overlap: איתי בשתי פעילויות באותו זמן (A-ETH-02, A-ETH-06) ב-2027-03-22",
+      "alternative 1: overlap: נועה בשתי פעילויות באותו זמן (A-ETH-02, A-ETH-05) ב-2027-03-22",
+      "alternative 1: overlap: רן בשתי פעילויות באותו זמן (A-ETH-02, A-ETH-05) ב-2027-03-22",
+      "alternative 1: overlap: יעל בשתי פעילויות באותו זמן (A-ETH-02, A-ETH-05) ב-2027-03-22",
+      "alternative 1: activity: A-ETH-04 דורשת לפחות 120 דקות",
+      "alternative 1: budget: הסכום ב-budget.total (15280) שונה מהחישוב לפי החבילה (17565)",
+      "alternative 2: activity: A-ATH-03 דורשת לפחות 150 דקות",
+      "alternative 2: timing: נועה מגיע/ה רק בשעה 10:15 (כולל העברה), ו-A-ATH-03 מתחילה ב-10:00",
+      "alternative 2: activity: מטייל לא מוכר ב-A-ATH-03: \"dan\"",
+      "alternative 2: timing: רן מגיע/ה רק בשעה 10:15 (כולל העברה), ו-A-ATH-03 מתחילה ב-10:00",
+      "alternative 2: activity: A-ATH-02 (מוזיאון האקרופוליס) סגורה ביום שני (2027-03-22)",
+      "alternative 2: activity: A-ATH-05 דורשת לפחות 300 דקות",
+      "alternative 2: activity: A-ATH-03 דורשת לפחות 150 דקות",
+      "alternative 2: steps: דנה לא יכולה/יכול לעלות 14 מדרגות ב-A-ATH-03 (מקסימום 10)",
+      "alternative 2: budget: הסכום ב-budget.total (15860) שונה מהחישוב לפי החבילה (14990)"
+    ],
+    "warnings": []
+  }
+}
