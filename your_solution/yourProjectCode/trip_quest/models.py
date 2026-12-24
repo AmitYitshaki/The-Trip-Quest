@@ -1,9 +1,19 @@
 """Typed input, travel-world data, and output contracts for The Trip Quest."""
 
+from copy import deepcopy
 from datetime import date as Date
 from typing import Annotated, Generic, Literal, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictInt,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 
 Destination = Literal["ETH", "ATH", "LON"]
@@ -15,11 +25,23 @@ Relaxation = Literal["budget", "passport", "abroad_only", "everyone_travels"]
 TraceAction = Literal["propose", "veto", "revise", "approve", "escalate"]
 AgentName = Literal["travel_agent", "logistics", "itinerary", "budget"]
 AgentTask = Literal["propose", "review", "revise", "decide"]
-PlanningRound = Annotated[int, Field(ge=1, le=3)]
+PlanningRound = Annotated[int, Field(strict=True, ge=1, le=3)]
 TimeOfDay = Annotated[str, StringConstraints(pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")]
-Money = Annotated[int | float, Field(ge=0)]
-NonNegativeInt = Annotated[int, Field(ge=0)]
-PositiveInt = Annotated[int, Field(gt=0)]
+Identifier = Annotated[str, StringConstraints(min_length=1, pattern=r"^\S+$")]
+NonBlank = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+Money = Annotated[StrictInt | Annotated[float, Field(strict=True, allow_inf_nan=False)], Field(ge=0)]
+NonNegativeInt = Annotated[int, Field(strict=True, ge=0)]
+PositiveInt = Annotated[int, Field(strict=True, gt=0)]
+
+
+def unique_ids(ids: list[str]) -> list[str]:
+    if len(ids) != len(set(ids)):
+        raise ValueError("Duplicate identifiers are not allowed")
+    return ids
+
+
+TravelerIds = Annotated[list[Identifier], Field(min_length=1), AfterValidator(unique_ids)]
+Relaxations = Annotated[list[Relaxation], Field(min_length=1), AfterValidator(unique_ids)]
 
 
 class TravelModel(BaseModel):
@@ -27,7 +49,7 @@ class TravelModel(BaseModel):
 
 
 class Traveler(TravelModel):
-    id: str
+    id: Identifier
     name: str
     passport_expires: Date
     max_steps: NonNegativeInt | None
@@ -51,7 +73,7 @@ class TripDates(TravelModel):
 
 
 class Scenario(TravelModel):
-    scenario_id: str
+    scenario_id: Identifier
     title: str
     story: str
     today: Date
@@ -59,7 +81,7 @@ class Scenario(TravelModel):
     group_budget_ils: Money
     abroad_only: bool
     currency: Literal["ILS"]
-    destinations_allowed: list[Destination] = Field(min_length=1)
+    destinations_allowed: Annotated[list[Destination], Field(min_length=1), AfterValidator(unique_ids)]
     travelers: list[Traveler] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -71,7 +93,7 @@ class Scenario(TravelModel):
 
 
 class TransportOption(TravelModel):
-    id: str
+    id: Identifier
     direction: Direction
     city: Destination
     from_city: Location = Field(alias="from")
@@ -80,30 +102,37 @@ class TransportOption(TravelModel):
     depart: TimeOfDay
     arrive: TimeOfDay
     price_pp: Money
-    days: list[Weekday]
+    days: Annotated[list[Weekday], Field(min_length=1), AfterValidator(unique_ids)]
     name: str
+
+    @model_validator(mode="after")
+    def validate_route(self) -> "TransportOption":
+        expected = ("TLV", self.city) if self.direction == "outbound" else (self.city, "TLV")
+        if (self.from_city, self.to) != expected:
+            raise ValueError(f"Transport {self.id} has endpoints inconsistent with its direction and destination")
+        return self
 
 
 class Hotel(TravelModel):
-    id: str
+    id: Identifier
     city: Destination
     name: str
     stars: NonNegativeInt
     steps: NonNegativeInt
     elevator: bool
     quiet: bool
-    room_price_per_night: dict[RoomType, Money]
+    room_price_per_night: dict[RoomType, Money] = Field(min_length=1)
     notes: str
 
 
 class Activity(TravelModel):
-    id: str
+    id: Identifier
     city: Destination
     name: str
     category: Literal["nature", "culture", "relax", "nightlife", "food"]
     price_pp: Money
     duration_min: PositiveInt
-    days: list[Weekday]
+    days: Annotated[list[Weekday], Field(min_length=1), AfterValidator(unique_ids)]
     open: TimeOfDay
     close: TimeOfDay
     hours_override: dict[Weekday, tuple[TimeOfDay, TimeOfDay]]
@@ -118,6 +147,12 @@ class PassportRule(TravelModel):
     min_validity_months_after_departure: NonNegativeInt | None = None
     note: str
 
+    @model_validator(mode="after")
+    def validate_passport_rule(self) -> "PassportRule":
+        if self.type == "schengen" and self.min_validity_months_after_departure is None:
+            raise ValueError("A Schengen passport rule requires a minimum validity in months")
+        return self
+
 
 class DestinationRules(TravelModel):
     name: str
@@ -126,7 +161,7 @@ class DestinationRules(TravelModel):
     transfer_min: NonNegativeInt
     local_transport_pp_per_day: Money
     passport: PassportRule | None
-    documents: list[str]
+    documents: Annotated[list[Identifier], AfterValidator(unique_ids)]
 
 
 class DocumentRule(TravelModel):
@@ -152,34 +187,67 @@ class WorldRules(TravelModel):
     shabbat: str
     costs: dict[str, str]
     timing: TimingRules
-    destinations: dict[Destination, DestinationRules]
-    documents: dict[str, DocumentRule]
+    destinations: dict[Destination, DestinationRules] = Field(min_length=1)
+    documents: dict[Identifier, DocumentRule]
     step_rule: str
+
+    @model_validator(mode="after")
+    def validate_references(self) -> "WorldRules":
+        if set(self.days) != {"mon", "tue", "wed", "thu", "fri", "sat", "sun"}:
+            raise ValueError("World rules must include all seven weekdays")
+        if self.room_types != {"single": 1, "double": 2}:
+            raise ValueError("World rules require single and double rooms with capacities 1 and 2")
+        for destination, rules in self.destinations.items():
+            missing = set(rules.documents) - self.documents.keys()
+            if missing:
+                raise ValueError(f"Destination {destination} refers to unknown documents: {sorted(missing)}")
+        return self
 
 
 class TransportBooking(TravelModel):
-    transport_id: str
+    transport_id: Identifier
     date: Date
-    traveler_ids: list[str] = Field(min_length=1)
+    traveler_ids: TravelerIds
 
 
 class RoomBooking(TravelModel):
     room_type: RoomType
-    traveler_ids: list[str] = Field(min_length=1)
+    traveler_ids: TravelerIds
+
+    @model_validator(mode="after")
+    def validate_capacity(self) -> "RoomBooking":
+        capacity = 1 if self.room_type == "single" else 2
+        if len(self.traveler_ids) > capacity:
+            raise ValueError("Room occupancy exceeds its capacity")
+        return self
 
 
 class Lodging(TravelModel):
-    hotel_id: str
+    hotel_id: Identifier
     check_in: Date
     check_out: Date
     rooms: list[RoomBooking] = Field(min_length=1)
 
+    @model_validator(mode="after")
+    def validate_stay(self) -> "Lodging":
+        if self.check_out <= self.check_in:
+            raise ValueError("Check-out must be after check-in")
+        ids = [traveler for room in self.rooms for traveler in room.traveler_ids]
+        unique_ids(ids)
+        return self
+
 
 class ActivitySlot(TravelModel):
-    activity_id: str
+    activity_id: Identifier
     start: TimeOfDay
     end: TimeOfDay
-    traveler_ids: list[str] = Field(min_length=1)
+    traveler_ids: TravelerIds
+
+    @model_validator(mode="after")
+    def validate_times(self) -> "ActivitySlot":
+        if self.end <= self.start:
+            raise ValueError("An activity must end after it starts")
+        return self
 
 
 class DayPlan(TravelModel):
@@ -188,8 +256,8 @@ class DayPlan(TravelModel):
 
 
 class DocumentRequirement(TravelModel):
-    doc_id: str
-    traveler_ids: list[str] = Field(min_length=1)
+    doc_id: Identifier
+    traveler_ids: TravelerIds
 
 
 class BudgetCategories(TravelModel):
@@ -207,43 +275,50 @@ class BudgetBreakdown(TravelModel):
 
 class CostSummary(TravelModel):
     budget: BudgetBreakdown
-    per_traveler: dict[str, Money]
+    per_traveler: dict[Identifier, Money]
 
 
 class Tradeoff(TravelModel):
-    traveler_id: str | None = None
-    issue: str
-    decision: str
-    reason: str
+    traveler_id: Identifier | None = None
+    issue: NonBlank
+    decision: NonBlank
+    reason: NonBlank
 
 
 class PlanDetails(TravelModel):
     destination: Destination
-    traveler_ids: list[str] | None = None
-    transport: list[TransportBooking]
-    lodging: list[Lodging]
-    days: list[DayPlan]
+    traveler_ids: TravelerIds | None = None
+    transport: list[TransportBooking] = Field(min_length=1)
+    lodging: list[Lodging] = Field(min_length=1)
+    days: list[DayPlan] = Field(min_length=1)
     documents: list[DocumentRequirement] = Field(default_factory=list)
     budget: BudgetBreakdown
     tradeoffs: list[Tradeoff] = Field(default_factory=list)
 
+    @model_validator(mode="after")
+    def validate_unique_days(self) -> "PlanDetails":
+        dates = [day.date for day in self.days]
+        if len(dates) != len(set(dates)):
+            raise ValueError("Each date must appear once in a trip plan")
+        return self
+
 
 class FeasiblePlan(PlanDetails):
-    scenario_id: str
+    scenario_id: Identifier
     status: Literal["feasible"]
 
 
 class AlternativePlan(PlanDetails):
-    scenario_id: str | None = None
+    scenario_id: Identifier | None = None
     status: Literal["feasible"] = "feasible"
-    relaxes: list[Relaxation] = Field(min_length=1)
+    relaxes: Relaxations
 
 
 class InfeasiblePlan(TravelModel):
-    scenario_id: str
+    scenario_id: Identifier
     status: Literal["infeasible"]
-    violated_constraints: list[str] = Field(min_length=1)
-    question_for_human: str = Field(min_length=1)
+    violated_constraints: list[NonBlank] = Field(min_length=1)
+    question_for_human: NonBlank
     alternatives: list[AlternativePlan] = Field(min_length=2)
 
 
@@ -251,21 +326,25 @@ TripPlan = Annotated[FeasiblePlan | InfeasiblePlan, Field(discriminator="status"
 
 
 class ConstraintViolation(TravelModel):
-    constraint: str = Field(min_length=1)
-    message: str = Field(min_length=1)
-    traveler_id: str | None = None
-    item_id: str | None = None
+    model_config = ConfigDict(frozen=True)
+
+    constraint: NonBlank
+    message: NonBlank
+    traveler_id: Identifier | None = None
+    item_id: Identifier | None = None
     date: Date | None = None
     expected: str | None = None
     actual: str | None = None
 
 
 class RevisionSuggestion(TravelModel):
+    model_config = ConfigDict(frozen=True)
+
     target_agent: AgentName
-    constraint: str = Field(min_length=1)
-    message: str = Field(min_length=1)
-    item_id: str | None = None
-    replacement_id: str | None = None
+    constraint: NonBlank
+    message: NonBlank
+    item_id: Identifier | None = None
+    replacement_id: Identifier | None = None
 
 
 Context = TypeVar("Context")
@@ -273,32 +352,48 @@ Payload = TypeVar("Payload")
 
 
 class AgentRequest(TravelModel, Generic[Context]):
-    scenario_id: str = Field(min_length=1)
-    request_id: str = Field(min_length=1)
+    model_config = ConfigDict(frozen=True)
+
+    scenario_id: Identifier
+    request_id: Identifier
     agent: AgentName
     task: AgentTask
     round: PlanningRound
     plan_version: NonNegativeInt
-    relaxes: list[Relaxation] = Field(default_factory=list)
+    relaxes: tuple[Relaxation, ...] = ()
     context: Context
-    feedback: list[ConstraintViolation] = Field(default_factory=list)
-    suggestions: list[RevisionSuggestion] = Field(default_factory=list)
+    feedback: tuple[ConstraintViolation, ...] = ()
+    suggestions: tuple[RevisionSuggestion, ...] = ()
+
+    @field_validator("context")
+    @classmethod
+    def snapshot_context(cls, context: Context) -> Context:
+        return deepcopy(context)
 
     @model_validator(mode="after")
     def validate_task(self) -> "AgentRequest[Context]":
         if (self.task == "decide") != (self.agent == "travel_agent"):
             raise ValueError("The decide task belongs to the travel agent")
+        if len(self.relaxes) != len(set(self.relaxes)):
+            raise ValueError("Duplicate relaxations are not allowed")
         return self
 
 
 class AgentDecision(TravelModel, Generic[Payload]):
     """Decision content returned by a model before adding trusted request metadata."""
 
+    model_config = ConfigDict(frozen=True)
+
     action: TraceAction
-    summary: str = Field(min_length=1)
+    summary: NonBlank
     payload: Payload | None = None
-    violations: list[ConstraintViolation] = Field(default_factory=list)
-    suggestions: list[RevisionSuggestion] = Field(default_factory=list)
+    violations: tuple[ConstraintViolation, ...] = ()
+    suggestions: tuple[RevisionSuggestion, ...] = ()
+
+    @field_validator("payload")
+    @classmethod
+    def snapshot_payload(cls, payload: Payload | None) -> Payload | None:
+        return deepcopy(payload)
 
     @model_validator(mode="after")
     def validate_action(self) -> "AgentDecision[Payload]":
@@ -314,8 +409,8 @@ class AgentDecision(TravelModel, Generic[Payload]):
 class AgentResult(AgentDecision[Payload], Generic[Payload]):
     """A decision associated with the request and plan version it evaluated."""
 
-    scenario_id: str = Field(min_length=1)
-    request_id: str = Field(min_length=1)
+    scenario_id: Identifier
+    request_id: Identifier
     agent: AgentName
     round: PlanningRound
     plan_version: NonNegativeInt

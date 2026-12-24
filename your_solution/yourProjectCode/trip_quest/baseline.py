@@ -1,5 +1,6 @@
 """Single-agent travel planning experiment with raw response capture."""
 
+import hashlib
 import json
 import re
 from dataclasses import dataclass
@@ -9,7 +10,7 @@ from typing import Any
 from uuid import uuid4
 
 from trip_quest.config import BASELINE_RUNS_DIR, OUTPUT_FORMAT_DIR
-from trip_quest.llm import DEFAULT_MAX_TOKENS, LLMClient, TextResponse
+from trip_quest.llm import DEFAULT_MAX_TOKENS, BedrockRequestError, CallContext, LLMClient, TextResponse
 from trip_quest.models import Scenario
 from trip_quest.repository import TravelRepository
 
@@ -60,6 +61,28 @@ class BaselineRun:
     run_details_path: Path
 
 
+def write_atomically(path: Path, content: bytes) -> None:
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    try:
+        temporary.write_bytes(content)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def write_run_details(path: Path, details: dict[str, Any]) -> None:
+    content = json.dumps(details, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    write_atomically(path, content.encode("utf-8"))
+
+
+def mark_run_failed(path: Path, details: dict[str, Any], status: str, error: Exception) -> None:
+    details.update(status=status, finished_at=datetime.now(UTC).isoformat())
+    try:
+        write_run_details(path, details)
+    except OSError:
+        error.add_note(f"Could not update the run status in {path}")
+
+
 class SingleTravelAgent:
     def __init__(
         self,
@@ -77,34 +100,53 @@ class SingleTravelAgent:
         if not re.fullmatch(r"s[0-9]+", scenario.scenario_id):
             raise ValueError(f"Invalid scenario ID: {scenario.scenario_id!r}")
 
+        if type(self.max_tokens) is not int or self.max_tokens <= 0:
+            raise ValueError("max_tokens must be a positive integer")
+
         context = build_baseline_context(scenario, self.repository)
-        started_at = datetime.now(UTC)
-        self.runs_dir.mkdir(parents=True, exist_ok=True)
-
-        response = self.client.generate_text(
-            instructions=BASELINE_INSTRUCTIONS,
-            context=context,
-            max_tokens=self.max_tokens,
-        )
-
         run_dir = self.runs_dir / f"{scenario.scenario_id}-{uuid4().hex}"
-        run_dir.mkdir()
+        run_dir.mkdir(parents=True)
         raw_path = run_dir / "response.txt"
-        raw_path.write_bytes(response.text.encode("utf-8"))
-
         details_path = run_dir / "run.json"
         details = {
             "scenario_id": scenario.scenario_id,
-            "started_at": started_at.isoformat(),
-            "model_id": response.model_id,
+            "started_at": datetime.now(UTC).isoformat(),
+            "status": "pending",
+            "model_id": self.client.settings.model_id,
+            "aws_region": self.client.settings.aws_region,
             "max_tokens": self.max_tokens,
-            "stop_reason": response.stop_reason,
-            "usage": response.usage,
             "instructions": BASELINE_INSTRUCTIONS,
             "context": context,
             "raw_response_file": raw_path.name,
         }
-        details_path.write_text(
-            json.dumps(details, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        write_run_details(details_path, details)
+        try:
+            response = self.client.generate_text(
+                instructions=BASELINE_INSTRUCTIONS,
+                context=context,
+                max_tokens=self.max_tokens,
+                call_context=CallContext(scenario_id=scenario.scenario_id, agent="baseline", request_id=run_dir.name),
+            )
+        except BedrockRequestError as error:
+            mark_run_failed(details_path, details, "model_failed", error)
+            raise
+
+        raw_bytes = response.text.encode("utf-8")
+        details.update(
+            model_id=response.model_id,
+            stop_reason=response.stop_reason,
+            usage=response.usage,
+            call_id=response.call_id,
         )
+        try:
+            write_atomically(raw_path, raw_bytes)
+        except OSError as error:
+            mark_run_failed(details_path, details, "write_failed", error)
+            raise
+        details.update(
+            status="completed",
+            finished_at=datetime.now(UTC).isoformat(),
+            raw_response_sha256=hashlib.sha256(raw_bytes).hexdigest(),
+        )
+        write_run_details(details_path, details)
         return BaselineRun(response, raw_path, details_path)

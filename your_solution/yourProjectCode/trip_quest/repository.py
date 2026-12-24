@@ -1,6 +1,7 @@
 """Read and index the supplied travel catalog and scenarios."""
 
 import re
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -67,7 +68,7 @@ class TravelRepository:
             raise ValueError(f"Scenario ID in {path} does not match {scenario_id!r}")
         return scenario
 
-    def load_world(self) -> WorldData:
+    def _load_world(self) -> WorldData:
         if self._world is None:
             transport_path = self.data_dir / "transport.json"
             hotels_path = self.data_dir / "hotels.json"
@@ -76,6 +77,10 @@ class TravelRepository:
             hotels = read_json(hotels_path, TypeAdapter(list[Hotel]))
             activities = read_json(activities_path, TypeAdapter(list[Activity]))
             rules = read_json(self.data_dir / "rules.json", TypeAdapter(WorldRules))
+            for catalog in (transport, hotels, activities):
+                for item in catalog:
+                    if item.city not in rules.destinations:
+                        raise ValueError(f"Catalog item {item.id!r} refers to unknown destination {item.city!r}")
             self._world = WorldData(
                 transport=index_catalog(transport, transport_path),
                 hotels=index_catalog(hotels, hotels_path),
@@ -84,33 +89,40 @@ class TravelRepository:
             )
         return self._world
 
+    def load_world(self) -> WorldData:
+        """Return a snapshot; callers cannot mutate the shared catalog cache."""
+        return deepcopy(self._load_world())
+
     def get_transport(self, transport_id: str) -> TransportOption:
-        return self.load_world().transport[transport_id]
+        return self._load_world().transport[transport_id].model_copy(deep=True)
 
     def get_hotel(self, hotel_id: str) -> Hotel:
-        return self.load_world().hotels[hotel_id]
+        return self._load_world().hotels[hotel_id].model_copy(deep=True)
 
     def get_activity(self, activity_id: str) -> Activity:
-        return self.load_world().activities[activity_id]
+        return self._load_world().activities[activity_id].model_copy(deep=True)
 
     def get_destination_rules(self, destination: Destination) -> DestinationRules:
-        return self.load_world().rules.destinations[destination]
+        return self._load_world().rules.destinations[destination].model_copy(deep=True)
 
     def list_transport(
         self, destination: Destination, direction: Direction, travel_date: date
     ) -> list[TransportOption]:
         weekday = WEEKDAYS[travel_date.weekday()]
         return [
-            item for item in self.load_world().transport.values()
+            item.model_copy(deep=True) for item in self._load_world().transport.values()
             if item.city == destination and item.direction == direction and weekday in item.days
         ]
 
     def list_hotels(self, destination: Destination) -> list[Hotel]:
-        return [hotel for hotel in self.load_world().hotels.values() if hotel.city == destination]
+        return [
+            hotel.model_copy(deep=True) for hotel in self._load_world().hotels.values()
+            if hotel.city == destination
+        ]
 
     def list_activities(self, destination: Destination, travel_date: date) -> list[Activity]:
         weekday = WEEKDAYS[travel_date.weekday()]
         return [
-            activity for activity in self.load_world().activities.values()
+            activity.model_copy(deep=True) for activity in self._load_world().activities.values()
             if activity.city == destination and weekday in activity.days
         ]

@@ -24,20 +24,24 @@ class Settings:
 
 
 def load_settings() -> Settings:
+    """Load .env defaults, with existing process environment variables taking precedence."""
     load_dotenv(PROJECT_DIR / ".env")
 
     region = os.getenv("AWS_REGION", "").strip()
     model_id = os.getenv("BEDROCK_MODEL_ID", "").strip()
+    token = os.getenv("AWS_BEARER_TOKEN_BEDROCK", "")
     missing = [
         name
         for name, value in (
             ("AWS_REGION", region),
             ("BEDROCK_MODEL_ID", model_id),
-            ("AWS_BEARER_TOKEN_BEDROCK", os.getenv("AWS_BEARER_TOKEN_BEDROCK", "").strip()),
+            ("AWS_BEARER_TOKEN_BEDROCK", token.strip()),
         )
         if not value
     ]
     if missing:
         raise ValueError("Missing configuration: " + ", ".join(missing))
+    if token != token.strip():
+        raise ValueError("AWS_BEARER_TOKEN_BEDROCK must not have leading or trailing whitespace")
 
     return Settings(aws_region=region, model_id=model_id)
