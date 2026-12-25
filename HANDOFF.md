@@ -11,7 +11,7 @@
 הפרויקט **מוכן להגשה**. כל דרישות החובה הושלמו (סעיפים 0–9, 8 במלואו, 10.1–10.7); 326 בדיקות עוברות, הבודק הרשמי מחזיר "הכול עבר. אפשר להגיש.", והריפו פורסם לענף `main`. נשארו:
 
 1. **10.8 — הגשה:** לשלוח את הקישור https://github.com/AmitYitshaki/The-Trip-Quest בטופס ההגשה של PLACE IL, לאחר אישור המשתמש (הטופס מופיע ב־TASKS.md).
-2. **רשות (סעיף 11):** הושלמה — התצוגה החזותית `your_solution/visual/plan-overview.md` (עם `build_overview.py`) והסרטון `your_solution/visual/demo.mp4` (68 שניות, שקופיות אוטומטיות מקבצי הפלט, נוצר עם `make_demo_video.py`; הכלים ב־`visual/requirements-visual.txt`). אפשר להחליף בקריינות או בהקרנה חיה.
+2. **רשות (סעיף 11):** הושלמה — התצוגה החזותית `your_solution/visual/plan-overview.md` (עם `build_overview.py`), הסרטון `your_solution/visual/demo.mp4` (105 שניות, 11 שקופיות אוטומטיות מקבצי הפלט עם מעברי Fade ופס התקדמות, נוצר עם `make_demo_video.py`) ולוח המגע `storyboard.png`. הכלים ב־`visual/requirements-visual.txt`; מריצים מתוך `.venv` של הפרויקט.
 3. **מעקב (1.1):** לוודא שחשבון החיוב מכוסה בקרדיטים של AWS Marketplace.
 
 הרצת הבדיקות והצוות ב־PowerShell משורש המאגר:

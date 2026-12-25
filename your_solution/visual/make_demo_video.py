@@ -14,8 +14,17 @@ OUTPUTS = HERE.parent / "outputs"
 VIDEO = HERE / "demo.mp4"
 WIDTH, HEIGHT = 1280, 720
 FPS = 10
+FADE = 0.4
 MARGIN = 64
 FONT_DIR = Path("C:/Windows/Fonts")
+
+sys.path.insert(0, str(HERE.parent / "yourProjectCode"))
+from trip_quest.models import FeasiblePlan  # noqa: E402
+from trip_quest.repository import TravelRepository  # noqa: E402
+from trip_quest.services import search  # noqa: E402
+from trip_quest.services.budget import calculate_budget  # noqa: E402
+
+REPOSITORY = TravelRepository()
 
 BACKGROUND = "#0B1220"
 PANEL = "#132139"
@@ -126,11 +135,12 @@ def heading(draw: ImageDraw.ImageDraw, text: str, subtitle: str = "") -> int:
 
 def row(
     draw: ImageDraw.ImageDraw, cells: list[str], widths: list[int], colors: list[str],
-    face: ImageFont.FreeTypeFont, *, right: int, top: int,
+    face: ImageFont.FreeTypeFont, *, right: int, top: int, bases: list[str] | None = None,
 ) -> None:
     edge = right
-    for text, width, color in zip(cells, widths, colors):
-        rendered = rtl(text)
+    for index, (text, width, color) in enumerate(zip(cells, widths, colors)):
+        base = bases[index] if bases else "R"
+        rendered = get_display(text, base_dir=base)
         draw.text((edge - draw.textlength(rendered, font=face), top), rendered, font=face, fill=color)
         edge -= width
 
@@ -311,6 +321,173 @@ def slide_escalation() -> Image.Image:
     return image
 
 
+def code_stats() -> tuple[int, int, int, int]:
+    root = HERE.parent / "yourProjectCode"
+    code_files = sorted((root / "trip_quest").rglob("*.py"))
+    test_files = sorted((root / "tests").glob("*.py"))
+
+    def count(files: list[Path]) -> int:
+        return sum(len(path.read_text(encoding="utf-8").splitlines()) for path in files)
+
+    return len(code_files), count(code_files), len(test_files), count(test_files)
+
+
+def slide_built() -> Image.Image:
+    image, draw = new_slide()
+    top = heading(draw, "מה נבנה", "צוות סוכנים עם אימות עובדות דטרמיניסטי — לא פרומפט אחד גדול")
+    cards = [("4", "סוכנים", SKY), ("326", "בדיקות", GREEN), ("5", "שירותים דטרמיניסטיים", AMBER), ("8", "קובצי פלט", VIOLET)]
+    card_width, gap = 270, 26
+    x = MARGIN
+    for number, caption, color in cards:
+        draw.rounded_rectangle((x, top, x + card_width, top + 104), radius=16, fill=PANEL, outline=BORDER, width=2)
+        draw.text((x + card_width // 2, top + 40), number, font=font(38, bold=True), fill=color, anchor="mm")
+        draw.text((x + card_width // 2, top + 80), rtl(caption), font=font(17), fill=MUTED, anchor="mm")
+        x += card_width + gap
+    files, code_lines, test_files, test_lines = code_stats()
+    bullets = [
+        "eligibility · scheduling · budget · validation · search — כל בדיקה וחישוב בקוד, מול חבילת הנתונים",
+        "כל ארבעת הסוכנים מחזירים חוזה Structured Outputs קומפקטי; הבחירות נבדקות ומתומחרות מחדש בקוד",
+        "תזמור: PlanningState, בקשות ותוצאות עם request_id, וטו→תיקון ממוקד (עד 3 סבבים), הסלמה לנועה",
+        "trace מלא ליומן הריצה וכתיבה אטומית של זוג התוצרים רק לאחר אימות",
+    ]
+    y = top + 136
+    for bullet in bullets:
+        draw.text((WIDTH - MARGIN - draw.textlength("•", font=font(22)), y), "•", font=font(22), fill=SKY)
+        y = paragraph(draw, bullet, font(20), INK, right=WIDTH - MARGIN - 26, top=y, max_width=WIDTH - 2 * MARGIN - 26, line_gap=9)
+        y += 12
+    label(
+        draw, f"{files} קבצי קוד · {code_lines:,} שורות · {test_files} קובצי בדיקות · {test_lines:,} שורות בדיקה",
+        font(18), MUTED, right=WIDTH - MARGIN, top=min(y + 6, 642),
+    )
+    return image
+
+
+def slide_plan_s2() -> Image.Image:
+    plan, trace = load("s2")
+    scenario = REPOSITORY.load_scenario("s2")
+    costs = calculate_budget(FeasiblePlan.model_validate(plan), scenario, repository=REPOSITORY)
+    ran = scenario.travelers[3]
+    image, draw = new_slide()
+    top = heading(
+        draw, "הפלט בפועל — מסלול s2",
+        f"אילת · {plan['budget']['total']:,} ₪ מתוך תקציב {scenario.group_budget_ils:,} ₪ · "
+        f"סבב אחד · {len(trace)} אירועים ביומן",
+    )
+    right = WIDTH - MARGIN
+    widths = [130, 660]
+    row(draw, ["תאריך", "פעילויות (שעות ומזהים)"], widths, [MUTED, MUTED], font(18, bold=True), right=right, top=top)
+    draw.line((right - sum(widths), top + 32, right, top + 32), fill=BORDER, width=2)
+    y = top + 42
+    for day in plan["days"]:
+        items = "  ·  ".join(f"{slot['start']}–{slot['end']} {slot['activity_id']}" for slot in day["items"]) or "—"
+        row(draw, [day["date"], items], widths, [MUTED, INK], font(18), right=right, top=y, bases=["R", "L"])
+        y += 40
+    draw.rounded_rectangle((MARGIN, top, 428, 596), radius=14, fill=PANEL, outline=BORDER, width=2)
+    y2 = top + 18
+    label(draw, "תחבורה", font(18, bold=True), SKY, right=412, top=y2)
+    y2 += 28
+    for booking in plan["transport"]:
+        y2 = paragraph(draw, f"{booking['transport_id']} · {booking['date']}", font(16), INK, right=412, top=y2, max_width=330, line_gap=4)
+    y2 += 10
+    label(draw, "לינה", font(18, bold=True), SKY, right=412, top=y2)
+    y2 += 28
+    for stay in plan["lodging"]:
+        rooms = "; ".join(f"{room['room_type']}: {', '.join(room['traveler_ids'])}" for room in stay["rooms"])
+        y2 = paragraph(draw, f"{stay['hotel_id']} — {rooms}", font(16), INK, right=412, top=y2, max_width=330, line_gap=4)
+    y2 += 10
+    label(draw, "רן מול התקרה האישית", font(18, bold=True), AMBER, right=412, top=y2)
+    y2 += 28
+    y2 = paragraph(
+        draw, f"{costs.per_traveler['ran']:,.0f} ₪ מתוך תקרה של {ran.personal_budget_ils:,.0f} ₪",
+        font(16), INK, right=412, top=y2, max_width=330, line_gap=4,
+    )
+    y2 += 10
+    label(draw, "פשרה מתועדת", font(18, bold=True), VIOLET, right=412, top=y2)
+    y2 += 28
+    for item in plan.get("tradeoffs", []):
+        y2 = paragraph(draw, f"{item['issue']}: {item['decision']}", font(16), INK, right=412, top=y2, max_width=330, line_gap=4)
+    label(draw, "שבת נשמרת · כל האילוצים עברו validate_plan נקי", font(17), GREEN, right=right, top=min(y + 14, 640))
+    return image
+
+
+def slide_rules_s3() -> Image.Image:
+    plan, trace = load("s3")
+    scenario = REPOSITORY.load_scenario("s3")
+    image, draw = new_slide()
+    top = heading(
+        draw, "s3 — היעד נפסל לפי הכללים",
+        "אותן דרישות בכל התרחישים; היעד נבחר לפי דרכונים, מסמכים ועלות — לא לפי ניחוש",
+    )
+    options = {option.destination: option for option in search.enumerate_destination_options(scenario, repository=REPOSITORY)}
+    travelers = {traveler.id: traveler for traveler in scenario.travelers}
+    names = {"ETH": "אילת", "ATH": "אתונה", "LON": "לונדון"}
+    right = WIDTH - MARGIN
+    widths = [200, 140, 780]
+    row(draw, ["יעד", "סטטוס", "הסבר"], widths, [MUTED] * 3, font(18, bold=True), right=right, top=top)
+    draw.line((right - sum(widths), top + 32, right, top + 32), fill=BORDER, width=2)
+    y = top + 44
+    for destination in ("ETH", "ATH", "LON"):
+        option = options[destination]
+        bound = search.estimate_minimum_cost(scenario, destination, repository=REPOSITORY)
+        if destination == plan["destination"]:
+            status, color = "נבחר", GREEN
+            explanation = f"עלות בפועל {plan['budget']['total']:,} ₪ בתוך תקציב {scenario.group_budget_ils:,} ₪"
+        elif not option.admissible:
+            status, color = "נפסל", ROSE
+            finding = option.findings[0]
+            if finding.constraint == "passport":
+                traveler = travelers.get(finding.traveler_id or "")
+                name = traveler.name if traveler else (finding.traveler_id or "")
+                explanation = f"דרכון {name}: נדרש תוקף עד {finding.expected} (יש עד {finding.actual})"
+            else:
+                explanation = finding.message
+        else:
+            status, color = "כשיר", SKY
+            explanation = f"חסם עלות תחתון לפני פעילויות: {bound.total:,.0f} ₪ — יקר מהנבחר"
+        row(draw, [f"{names[destination]} ({destination})", status, explanation], widths, [INK, color, INK], font(19), right=right, top=y)
+        y += 52
+    draw.line((right - sum(widths), y, right, y), fill=BORDER, width=2)
+    rounds = max(event["round"] for event in trace)
+    label(
+        draw, f"הסוכן הראשי בחר את אילת; הווטו והתיקון במסלול נרשמו ביומן ({rounds} סבבים, {len(trace)} אירועים)",
+        font(18), GREEN, right=right, top=y + 22,
+    )
+    return image
+
+
+def slide_output_sample() -> Image.Image:
+    image, draw = new_slide()
+    top = heading(draw, "דוגמת פלט אמיתי — trip_plan_s1.json", "אותו קובץ בדיוק נכתב על ידי הצוות ועבר את הבודק הרשמי")
+    plan_lines = (OUTPUTS / "trip_plan_s1.json").read_text(encoding="utf-8").splitlines()[:10]
+    trace_events = json.loads((OUTPUTS / "trace_s1.json").read_text(encoding="utf-8"))[:3]
+    mono = font(15, mono=True)
+    draw.rounded_rectangle((MARGIN, top, WIDTH - MARGIN, top + 236), radius=14, fill=PANEL, outline=BORDER, width=2)
+    y = top + 14
+    for line in plan_lines:
+        draw.text((MARGIN + 18, y), line[:128], font=mono, fill=INK)
+        y += 21
+    second = top + 258
+    draw.rounded_rectangle((MARGIN, second, WIDTH - MARGIN, second + 158), radius=14, fill=PANEL, outline=BORDER, width=2)
+    y = second + 18
+    event_face = font(14)
+    for event in trace_events:
+        text = json.dumps(event, ensure_ascii=False, separators=(",", ":"))
+        clipped = text[:118] + ("…" if len(text) > 118 else "")
+        draw.text((MARGIN + 18, y), get_display(clipped, base_dir="L"), font=event_face, fill=INK)
+        y += 42
+    centered(draw, "קטעים מתוך הקבצים המלאים ב־your_solution/outputs/ — 10 שורות ראשונות ו־3 אירועים ראשונים", font(15), MUTED, 600)
+    return image
+
+
+def decorate(image: Image.Image, index: int, total: int) -> Image.Image:
+    """Add the progress bar and the slide counter to every frame."""
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, HEIGHT - 7, WIDTH, HEIGHT), fill="#0F172A")
+    draw.rectangle((0, HEIGHT - 7, int(WIDTH * index / total), HEIGHT), fill=SKY)
+    draw.text((24, HEIGHT - 36), f"{index} / {total}", font=font(15, mono=True), fill=MUTED)
+    return image
+
+
 def slide_run() -> Image.Image:
     image, draw = new_slide()
     top = heading(draw, "איך מריצים ומאמתים", "הכול ניתן לשחזור מקבצי הפלט ומחבילת הנתונים")
@@ -358,14 +535,34 @@ def slide_closing() -> Image.Image:
 
 
 SLIDES = (
-    (slide_title, 5),
-    (slide_team, 11),
-    (slide_trace, 13),
+    (slide_title, 4),
+    (slide_built, 7),
+    (slide_team, 10),
+    (slide_trace, 12),
+    (slide_plan_s2, 14),
+    (slide_rules_s3, 12),
     (slide_results, 10),
-    (slide_escalation, 13),
-    (slide_run, 10),
-    (slide_closing, 6),
+    (slide_escalation, 12),
+    (slide_output_sample, 10),
+    (slide_run, 9),
+    (slide_closing, 5),
 )
+
+
+def build_storyboard(images: list[Image.Image], columns: int = 4, thumb_width: int = 300, gap: int = 10) -> Image.Image:
+    """One contact sheet with every slide, handy for a quick preview inside a repository."""
+    thumb_height = int(thumb_width * HEIGHT / WIDTH)
+    rows = (len(images) + columns - 1) // columns
+    sheet = Image.new(
+        "RGB",
+        (columns * thumb_width + (columns + 1) * gap, rows * thumb_height + (rows + 1) * gap),
+        "#0F172A",
+    )
+    for index, image in enumerate(images):
+        x = gap + (index % columns) * (thumb_width + gap)
+        y = gap + (index // columns) * (thumb_height + gap)
+        sheet.paste(image.resize((thumb_width, thumb_height)), (x, y))
+    return sheet
 
 
 def main() -> None:
@@ -374,7 +571,7 @@ def main() -> None:
         preview_dir.mkdir(parents=True, exist_ok=True)
     rendered = []
     for index, (factory, seconds) in enumerate(SLIDES, 1):
-        image = factory()
+        image = decorate(factory(), index, len(SLIDES))
         if preview_dir is not None:
             image.save(preview_dir / f"slide-{index}.png")
         rendered.append((image, seconds))
@@ -382,13 +579,22 @@ def main() -> None:
         str(VIDEO), (WIDTH, HEIGHT), fps=FPS, codec="libx264", pix_fmt_out="yuv420p", quality=7,
     )
     writer.send(None)
-    for image, seconds in rendered:
-        frame = image.convert("RGB").tobytes()
-        for _ in range(int(seconds * FPS)):
+    fade_frames = int(round(FADE * FPS))
+    for index, (image, seconds) in enumerate(rendered):
+        hold = int(round(seconds * FPS)) - (fade_frames if index + 1 < len(rendered) else 0)
+        frame = image.tobytes()
+        for _ in range(max(hold, 0)):
             writer.send(frame)
+        if index + 1 < len(rendered):
+            following = rendered[index + 1][0]
+            for step in range(1, fade_frames + 1):
+                blended = Image.blend(image, following, step / (fade_frames + 1))
+                writer.send(blended.tobytes())
     writer.close()
+    storyboard = build_storyboard([image for image, _ in rendered])
+    storyboard.save(HERE / "storyboard.png")
     total = sum(seconds for _, seconds in rendered)
-    print(f"written {VIDEO} ({total}s, {VIDEO.stat().st_size / 1024:.0f} KiB)")
+    print(f"written {VIDEO} ({total}s, {VIDEO.stat().st_size / 1024:.0f} KiB) and {HERE / 'storyboard.png'}")
 
 
 if __name__ == "__main__":
