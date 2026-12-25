@@ -1,0 +1,84 @@
+{
+  "scenario": {
+    "id": "s2",
+    "title": "תרחיש 2: סוף שבוע עמוס",
+    "group_budget_ils": 17500,
+    "abroad_only": false,
+    "travelers": [
+      {
+        "id": "noa",
+        "name": "נועה",
+        "wishes": [
+          "שקט",
+          "טבע"
+        ],
+        "max_steps": null,
+        "dietary": null,
+        "personal_budget_ils": null
+      },
+      {
+        "id": "dana",
+        "name": "דנה",
+        "wishes": [],
+        "max_steps": 10,
+        "dietary": null,
+        "personal_budget_ils": null
+      },
+      {
+        "id": "itai",
+        "name": "איתי",
+        "wishes": [
+          "חיי לילה"
+        ],
+        "max_steps": null,
+        "dietary": "vegetarian",
+        "personal_budget_ils": null
+      },
+      {
+        "id": "ran",
+        "name": "רן",
+        "wishes": [],
+        "max_steps": null,
+        "dietary": null,
+        "personal_budget_ils": 3200
+      },
+      {
+        "id": "yael",
+        "name": "יעל",
+        "wishes": [],
+        "max_steps": null,
+        "dietary": null,
+        "personal_budget_ils": null
+      }
+    ]
+  },
+  "board": {
+    "scenario_id": "s2",
+    "round": 1,
+    "plan_version": 1,
+    "destination": "ETH",
+    "proposed_by": [
+      "logistics",
+      "itinerary",
+      "budget"
+    ],
+    "approved_by": [
+      "logistics",
+      "budget"
+    ],
+    "vetoed_by": [
+      "itinerary"
+    ],
+    "relaxes": []
+  },
+  "findings": [
+    {
+      "constraint": "steps",
+      "message": "במקום המצפה התת-ימי יש 40 מדרגות בדרך. המגבלה של דנה היא 10 מדרגות.",
+      "traveler_id": "dana",
+      "item_id": "A-ETH-03",
+      "expected": "10",
+      "actual": "40"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "action": "veto",
+  "summary": "התקציב של רן חרג מהתקרה האישית בסך 125 ₪. יש להחליף פעילות כדי להתאים.",
+  "payload": {
+    "costs": {
+      "budget": {
+        "total": 16715,
+        "by_category": {
+          "transport": 1200,
+          "lodging": 12000,
+          "activities": 3515,
+          "documents": 0,
+          "local_transport": 0
+        }
+      },
+      "per_traveler": {
+        "noa": 3325,
+        "dana": 3325,
+        "itai": 3415,
+        "ran": 3325,
+        "yael": 3325
+      }
+    },
+    "savings": [
+      {
+        "kind": "activity",
+        "current_id": "A-ETH-02",
+        "replacement_id": "A-ETH-01",
+        "reason": "חיסכון של 875 ₪ מספיק להביא את רן לתקרה"
+      }
+    ]
+  },
+  "violations": [
+    {
+      "constraint": "budget",
+      "message": "העלות האישית של רן היא 3325 ₪ והתקרה היא 3200 ₪. כדי לעמוד בתקרה יש להפחית 125.00 ₪.",
+      "traveler_id": "ran",
+      "expected": "3200",
+      "actual": "3325"
+    }
+  ],
+  "suggestions": []
+}
