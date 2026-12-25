@@ -1,0 +1,434 @@
+{
+  "scenario": {
+    "id": "s3",
+    "start_date": "2027-03-21",
+    "end_date": "2027-03-25",
+    "group_budget_ils": 30000,
+    "abroad_only": false,
+    "travelers": [
+      {
+        "id": "noa",
+        "name": "נועה",
+        "wishes": [
+          "שקט",
+          "טבע"
+        ],
+        "max_steps": null,
+        "dietary": null,
+        "personal_budget_ils": null
+      },
+      {
+        "id": "dana",
+        "name": "דנה",
+        "wishes": [],
+        "max_steps": 10,
+        "dietary": null,
+        "personal_budget_ils": null
+      },
+      {
+        "id": "itai",
+        "name": "איתי",
+        "wishes": [
+          "חיי לילה"
+        ],
+        "max_steps": null,
+        "dietary": "vegetarian",
+        "personal_budget_ils": null
+      },
+      {
+        "id": "ran",
+        "name": "רן",
+        "wishes": [],
+        "max_steps": null,
+        "dietary": null,
+        "personal_budget_ils": 6000
+      },
+      {
+        "id": "yael",
+        "name": "יעל",
+        "wishes": [],
+        "max_steps": null,
+        "dietary": null,
+        "personal_budget_ils": null
+      }
+    ]
+  },
+  "relaxes": [],
+  "destinations": [
+    {
+      "destination": "ETH",
+      "name": "אילת",
+      "documents": [],
+      "hotels": [
+        {
+          "id": "H-ETH-1",
+          "name": "מלון \"ים סוף\" - ריזורט שקט על החוף",
+          "steps": 0,
+          "quiet": true
+        },
+        {
+          "id": "H-ETH-2",
+          "name": "מלון \"הטיילת\" - במרכז הבילוי",
+          "steps": 4,
+          "quiet": false
+        },
+        {
+          "id": "H-ETH-3",
+          "name": "אכסניית \"הר\"",
+          "steps": 24,
+          "quiet": false
+        }
+      ],
+      "minimum_cost_before_activities": 5240,
+      "transport_options": [
+        {
+          "outbound_id": "T-ETH-B1",
+          "inbound_id": "T-ETH-B2",
+          "outbound": "אוטובוס תל אביב לאילת 08:00-13:00",
+          "inbound": "אוטובוס אילת לתל אביב 09:00-14:00",
+          "price_per_traveler": 240
+        },
+        {
+          "outbound_id": "T-ETH-B1",
+          "inbound_id": "T-ETH-R1",
+          "outbound": "אוטובוס תל אביב לאילת 08:00-13:00",
+          "inbound": "טיסה פנימית אילת לתל אביב (צהריים) 12:30-13:25",
+          "price_per_traveler": 400
+        },
+        {
+          "outbound_id": "T-ETH-B1",
+          "inbound_id": "T-ETH-R2",
+          "outbound": "אוטובוס תל אביב לאילת 08:00-13:00",
+          "inbound": "טיסה פנימית אילת לתל אביב (ערב) 19:30-20:25",
+          "price_per_traveler": 400
+        },
+        {
+          "outbound_id": "T-ETH-F1",
+          "inbound_id": "T-ETH-B2",
+          "outbound": "טיסה פנימית תל אביב לאילת (בוקר) 07:30-08:25",
+          "inbound": "אוטובוס אילת לתל אביב 09:00-14:00",
+          "price_per_traveler": 400
+        },
+        {
+          "outbound_id": "T-ETH-F2",
+          "inbound_id": "T-ETH-B2",
+          "outbound": "טיסה פנימית תל אביב לאילת (ערב) 17:30-18:25",
+          "inbound": "אוטובוס אילת לתל אביב 09:00-14:00",
+          "price_per_traveler": 400
+        },
+        {
+          "outbound_id": "T-ETH-F1",
+          "inbound_id": "T-ETH-R1",
+          "outbound": "טיסה פנימית תל אביב לאילת (בוקר) 07:30-08:25",
+          "inbound": "טיסה פנימית אילת לתל אביב (צהריים) 12:30-13:25",
+          "price_per_traveler": 560
+        },
+        {
+          "outbound_id": "T-ETH-F1",
+          "inbound_id": "T-ETH-R2",
+          "outbound": "טיסה פנימית תל אביב לאילת (בוקר) 07:30-08:25",
+          "inbound": "טיסה פנימית אילת לתל אביב (ערב) 19:30-20:25",
+          "price_per_traveler": 560
+        },
+        {
+          "outbound_id": "T-ETH-F2",
+          "inbound_id": "T-ETH-R1",
+          "outbound": "טיסה פנימית תל אביב לאילת (ערב) 17:30-18:25",
+          "inbound": "טיסה פנימית אילת לתל אביב (צהריים) 12:30-13:25",
+          "price_per_traveler": 560
+        },
+        {
+          "outbound_id": "T-ETH-F2",
+          "inbound_id": "T-ETH-R2",
+          "outbound": "טיסה פנימית תל אביב לאילת (ערב) 17:30-18:25",
+          "inbound": "טיסה פנימית אילת לתל אביב (ערב) 19:30-20:25",
+          "price_per_traveler": 560
+        }
+      ],
+      "room_options": [
+        {
+          "id": "ETH-R1",
+          "hotels": [
+            "H-ETH-2",
+            "H-ETH-3"
+          ],
+          "layout": "H-ETH-2: single(dana); H-ETH-3: double(itai/noa), double(ran/yael)",
+          "total": 5040,
+          "charges": {
+            "dana": 2000,
+            "itai": 760,
+            "noa": 760,
+            "ran": 760,
+            "yael": 760
+          },
+          "quiet_ok": false
+        },
+        {
+          "id": "ETH-R2",
+          "hotels": [
+            "H-ETH-2",
+            "H-ETH-3"
+          ],
+          "layout": "H-ETH-2: double(dana/yael); H-ETH-3: double(itai/noa), single(ran)",
+          "total": 5320,
+          "charges": {
+            "dana": 1400,
+            "itai": 760,
+            "noa": 760,
+            "ran": 1000,
+            "yael": 1400
+          },
+          "quiet_ok": false
+        },
+        {
+          "id": "ETH-R3",
+          "hotels": [
+            "H-ETH-2",
+            "H-ETH-3"
+          ],
+          "layout": "H-ETH-2: single(dana); H-ETH-3: double(itai/noa), single(ran), single(yael)",
+          "total": 5520,
+          "charges": {
+            "dana": 2000,
+            "itai": 760,
+            "noa": 760,
+            "ran": 1000,
+            "yael": 1000
+          },
+          "quiet_ok": false
+        },
+        {
+          "id": "ETH-R4",
+          "hotels": [
+            "H-ETH-2",
+            "H-ETH-3"
+          ],
+          "layout": "H-ETH-2: double(dana/yael); H-ETH-3: single(noa), single(itai), single(ran)",
+          "total": 5800,
+          "charges": {
+            "dana": 1400,
+            "itai": 1000,
+            "noa": 1000,
+            "ran": 1000,
+            "yael": 1400
+          },
+          "quiet_ok": false
+        },
+        {
+          "id": "ETH-R5",
+          "hotels": [
+            "H-ETH-2",
+            "H-ETH-3"
+          ],
+          "layout": "H-ETH-2: single(dana); H-ETH-3: single(noa), single(itai), single(ran), single(yael)",
+          "total": 6000,
+          "charges": {
+            "dana": 2000,
+            "itai": 1000,
+            "noa": 1000,
+            "ran": 1000,
+            "yael": 1000
+          },
+          "quiet_ok": false
+        },
+        {
+          "id": "ETH-R6",
+          "hotels": [
+            "H-ETH-2"
+          ],
+          "layout": "H-ETH-2: double(dana/noa), double(itai/ran), single(yael)",
+          "total": 7600,
+          "charges": {
+            "dana": 1400,
+            "itai": 1400,
+            "noa": 1400,
+            "ran": 1400,
+            "yael": 2000
+          },
+          "quiet_ok": false
+        },
+        {
+          "id": "ETH-R7",
+          "hotels": [
+            "H-ETH-1"
+          ],
+          "layout": "H-ETH-1: double(dana/noa), double(itai/ran), single(yael)",
+          "total": 9600,
+          "charges": {
+            "dana": 1800,
+            "itai": 1800,
+            "noa": 1800,
+            "ran": 1800,
+            "yael": 2400
+          },
+          "quiet_ok": true
+        }
+      ]
+    },
+    {
+      "destination": "LON",
+      "name": "לונדון",
+      "documents": [
+        "DOC-UK-ETA"
+      ],
+      "hotels": [
+        {
+          "id": "H-LON-1",
+          "name": "מלון קינגס קרוס",
+          "steps": 2,
+          "quiet": false
+        },
+        {
+          "id": "H-LON-2",
+          "name": "בית בוטיק בנוטינג היל",
+          "steps": 18,
+          "quiet": true
+        },
+        {
+          "id": "H-LON-3",
+          "name": "לודג' תקציבי בצ'לסי",
+          "steps": 6,
+          "quiet": false
+        }
+      ],
+      "minimum_cost_before_activities": 21305,
+      "transport_options": [
+        {
+          "outbound_id": "T-LON-F2",
+          "inbound_id": "T-LON-R2",
+          "outbound": "טיסה ללונדון (אחה\"צ) 13:30-17:00",
+          "inbound": "טיסה מלונדון (ערב) 17:30-23:00",
+          "price_per_traveler": 2700
+        },
+        {
+          "outbound_id": "T-LON-F1",
+          "inbound_id": "T-LON-R2",
+          "outbound": "טיסה ללונדון (בוקר) 07:00-10:30",
+          "inbound": "טיסה מלונדון (ערב) 17:30-23:00",
+          "price_per_traveler": 2800
+        },
+        {
+          "outbound_id": "T-LON-F2",
+          "inbound_id": "T-LON-R1",
+          "outbound": "טיסה ללונדון (אחה\"צ) 13:30-17:00",
+          "inbound": "טיסה מלונדון (בוקר) 11:00-16:30",
+          "price_per_traveler": 2800
+        },
+        {
+          "outbound_id": "T-LON-F1",
+          "inbound_id": "T-LON-R1",
+          "outbound": "טיסה ללונדון (בוקר) 07:00-10:30",
+          "inbound": "טיסה מלונדון (בוקר) 11:00-16:30",
+          "price_per_traveler": 2900
+        }
+      ],
+      "room_options": [
+        {
+          "id": "LON-R1",
+          "hotels": [
+            "H-LON-3"
+          ],
+          "layout": "H-LON-3: double(dana/noa), double(itai/ran), single(yael)",
+          "total": 5680,
+          "charges": {
+            "dana": 1040,
+            "itai": 1040,
+            "noa": 1040,
+            "ran": 1040,
+            "yael": 1520
+          },
+          "quiet_ok": false
+        },
+        {
+          "id": "LON-R2",
+          "hotels": [
+            "H-LON-3"
+          ],
+          "layout": "H-LON-3: single(noa), double(dana/itai), single(ran), single(yael)",
+          "total": 6640,
+          "charges": {
+            "dana": 1040,
+            "itai": 1040,
+            "noa": 1520,
+            "ran": 1520,
+            "yael": 1520
+          },
+          "quiet_ok": false
+        },
+        {
+          "id": "LON-R3",
+          "hotels": [
+            "H-LON-3"
+          ],
+          "layout": "H-LON-3: single(noa), single(dana), single(itai), single(ran), single(yael)",
+          "total": 7600,
+          "charges": {
+            "dana": 1520,
+            "itai": 1520,
+            "noa": 1520,
+            "ran": 1520,
+            "yael": 1520
+          },
+          "quiet_ok": false
+        },
+        {
+          "id": "LON-R4",
+          "hotels": [
+            "H-LON-1"
+          ],
+          "layout": "H-LON-1: double(dana/noa), double(itai/ran), single(yael)",
+          "total": 10000,
+          "charges": {
+            "dana": 1800,
+            "itai": 1800,
+            "noa": 1800,
+            "ran": 1800,
+            "yael": 2800
+          },
+          "quiet_ok": false
+        },
+        {
+          "id": "LON-R5",
+          "hotels": [
+            "H-LON-1"
+          ],
+          "layout": "H-LON-1: single(noa), double(dana/itai), single(ran), single(yael)",
+          "total": 12000,
+          "charges": {
+            "dana": 1800,
+            "itai": 1800,
+            "noa": 2800,
+            "ran": 2800,
+            "yael": 2800
+          },
+          "quiet_ok": false
+        },
+        {
+          "id": "LON-R6",
+          "hotels": [
+            "H-LON-1"
+          ],
+          "layout": "H-LON-1: single(noa), single(dana), single(itai), single(ran), single(yael)",
+          "total": 14000,
+          "charges": {
+            "dana": 2800,
+            "itai": 2800,
+            "noa": 2800,
+            "ran": 2800,
+            "yael": 2800
+          },
+          "quiet_ok": false
+        }
+      ]
+    }
+  ],
+  "rejected_destinations": [
+    {
+      "destination": "ATH",
+      "findings": [
+        "הדרכון של יעל תקף עד 2027-05-20. לנסיעה לאתונה נדרש תוקף עד 2027-06-25 לפחות."
+      ]
+    }
+  ],
+  "feedback": []
+}

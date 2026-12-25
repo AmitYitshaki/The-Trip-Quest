@@ -1,0 +1,88 @@
+{
+  "scenario_id": "s2",
+  "destination": "ETH",
+  "currency": "ILS",
+  "group_budget_ils": 17500,
+  "relaxes": [],
+  "total": 16715,
+  "by_category": {
+    "transport": 1200,
+    "lodging": 12000,
+    "activities": 3515,
+    "documents": 0,
+    "local_transport": 0
+  },
+  "per_traveler": [
+    {
+      "id": "noa",
+      "name": "נועה",
+      "cap_ils": null,
+      "total": 3325
+    },
+    {
+      "id": "dana",
+      "name": "דנה",
+      "cap_ils": null,
+      "total": 3325
+    },
+    {
+      "id": "itai",
+      "name": "איתי",
+      "cap_ils": null,
+      "total": 3415
+    },
+    {
+      "id": "ran",
+      "name": "רן",
+      "cap_ils": 3200,
+      "total": 3325
+    },
+    {
+      "id": "yael",
+      "name": "יעל",
+      "cap_ils": null,
+      "total": 3325
+    }
+  ],
+  "findings": [
+    {
+      "constraint": "budget",
+      "message": "העלות האישית של רן היא 3325 ₪ והתקרה היא 3200 ₪. כדי לעמוד בתקרה יש להפחית 125.00 ₪.",
+      "traveler_id": "ran",
+      "expected": "3200",
+      "actual": "3325"
+    }
+  ],
+  "candidates": [
+    {
+      "kind": "lodging",
+      "current_id": "H-ETH-1",
+      "replacement_id": "H-ETH-2+H-ETH-3",
+      "saving": 6960
+    },
+    {
+      "kind": "lodging",
+      "current_id": "H-ETH-1",
+      "replacement_id": "H-ETH-2",
+      "saving": 4400
+    },
+    {
+      "kind": "lodging",
+      "current_id": "H-ETH-1",
+      "replacement_id": "H-ETH-1",
+      "saving": 2400
+    },
+    {
+      "kind": "activity",
+      "current_id": "A-ETH-02",
+      "replacement_id": "A-ETH-01",
+      "saving": 875
+    },
+    {
+      "kind": "activity",
+      "current_id": "A-ETH-08",
+      "replacement_id": "A-ETH-04",
+      "saving": 200
+    }
+  ]
+}

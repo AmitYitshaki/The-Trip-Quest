@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from trip_quest.config import BASELINE_RUNS_DIR
-from trip_quest.llm import DEFAULT_MAX_TOKENS, BedrockRequestError
+from trip_quest.llm import DEFAULT_MAX_TOKENS, BedrockRequestError, InvalidModelResponse
 from trip_quest.repository import TravelRepository
 
 
@@ -30,6 +30,12 @@ def main() -> int:
     baseline_parser.add_argument("--max-tokens", type=positive_int, default=DEFAULT_MAX_TOKENS)
     validation_parser = subcommands.add_parser("baseline-validate", help="Check saved baseline responses offline")
     validation_parser.add_argument("--run-dir", type=Path, help="Check one run directory instead of all saved runs")
+    agent_parser = subcommands.add_parser("agent-check", help="Run one isolated stage-3 agent check")
+    agent_parser.add_argument("--agent", choices=("logistics", "itinerary", "budget", "travel"), required=True)
+    agent_parser.add_argument("--scenario", choices=("s1", "s2", "s3", "s4"))
+    agent_parser.add_argument(
+        "--dry-run", action="store_true", help="Write test_input.json without calling the model",
+    )
     args = parser.parse_args()
 
     if args.command == "check-bedrock":
@@ -51,6 +57,29 @@ def main() -> int:
             print(json.dumps(output, ensure_ascii=False, indent=2))
             return 0
 
+        if args.command == "agent-check":
+            from trip_quest.agent_checks import DEFAULT_SCENARIOS, check_directory, prepare_check, save_check
+            from trip_quest.llm import LLMClient
+
+            repository = TravelRepository()
+            scenario_id = args.scenario or DEFAULT_SCENARIOS[args.agent]
+            scenario = repository.load_scenario(scenario_id)
+            context, run = prepare_check(args.agent, scenario, repository)
+            client = None if args.dry_run else LLMClient()
+            decision = None if client is None else run(client)
+            input_path, output_path = save_check(args.agent, context, decision, check_directory(args.agent))
+            print(f"Scenario: {scenario_id}")
+            print(f"Agent: {args.agent}")
+            print(f"Input: {input_path}")
+            if decision is None:
+                return 0
+            print(f"Output: {output_path}")
+            print(f"Action: {decision.action}")
+            print(f"Summary: {decision.summary}")
+            print(f"Token usage: {client.reported_usage}")
+            print(f"Model calls: {len(client.call_records)}")
+            return 0
+
         repository = TravelRepository()
         scenario = repository.load_scenario(args.scenario)
         if args.command == "baseline":
@@ -65,7 +94,7 @@ def main() -> int:
             return 0
 
         world = repository.load_world()
-    except (BedrockRequestError, ValueError, OSError) as error:
+    except (BedrockRequestError, InvalidModelResponse, ValueError, OSError) as error:
         print(f"{args.command} failed: {error}")
         return 1
 

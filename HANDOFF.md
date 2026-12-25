@@ -4,11 +4,17 @@
 
 העבודה בענף `feature/04-06-agent-team`. יש לבדוק `git status -sb` ו־`git log -2 --oneline` לפני המשך העבודה. המשתמש ביקש לעבוד בסבבים, לאחד משימות קטנות ולעצור אחרי כל סבב לאישורו. התקשורת איתו בעברית.
 
-הושלמו סעיפים 5.1–5.5, כלומר כל הלוגיקה הדטרמיניסטית ב־`trip_quest/services/`. קובץ [TASKS.md](TASKS.md) הוא רשימת המשימות העדכנית. הסבב האחרון השלים את `search.py`: מניית יעדים, זוגות נסיעה ואפשרויות לינה, חסם עלות תחתון, `find_feasible_plan` עם פוטנציאל פשרות ודירוג, ו־`generate_alternatives`. כל 270 הבדיקות המקומיות עוברות (250 קודמות ו־20 ב־`tests/test_search.py`).
+הושלמו סעיפים 5.1–5.5 וכל הקוד של סעיף 6 (שלב 3 — הסוכנים ובדיקתם המבודדת). קובץ [TASKS.md](TASKS.md) הוא רשימת המשימות העדכנית. הסבב האחרון הוסיף: חוזי החלטה קומפקטיים (`agents/contracts.py`), בסיס משותף (`agents/base.py`), את `LogisticsAgent`, `ItineraryAgent`, `BudgetAgent` ו־`TravelAgent` (שכבת ההחלטה), `trip_quest/agent_checks.py` לפקודת `main.py agent-check`, ארבע תיקיות `your_solution/stage3-agents/<agent>/` עם `agent.md` ו־`test_input.json`, ו־42 בדיקות ב־`tests/test_agents.py`. כל 312 הבדיקות עוברות.
 
 ## איך להמשיך
 
-המשימה הבאה היא **6** — שלב 3 של PLACE IL. להתחיל במודלי החלטה קומפקטיים לכל תפקיד ואז `LogisticsAgent` ב־`trip_quest/agents/logistics_agent.py` עם פרומפט, תבנית פלט, כלים לשירותים הקיימים ובדיקה מבודדת על קלט אמיתי. התוצרים נשמרים ב־`your_solution/stage3-agents/<שם-הסוכן>/` (`agent.md`, `test_input.json`, `test_output.json`). לעדכן את המשימות ואת השורה האחרונה ב־`TASKS.md`, לדווח מה נבדק ולהמתין לאישור.
+נשארו שלוש משימות קטנות להשלמת שלב 3, וכולן תלויות בטוקן Bedrock תקף (הטוקן ב־`.env` פג — `Bearer Token has expired`):
+
+1. להריץ מהתיקייה `your_solution/yourProjectCode`: `.\.venv\Scripts\python.exe main.py agent-check --agent logistics` (ואז `itinerary`, `budget`, `travel`). ברירת המחדל לכל סוכן: `s3`, `s2`, `s2`, `s2`. הפקודה כותבת `test_output.json` ומדפיסה `Token usage` ו־`Model calls`.
+2. לתעד את צריכת הטוקנים, התוצאה והלקח בכל `agent.md` (בסעיף "הרצה מבודדת" מופיע משפט שממתין לכך) ולעדכן את `TASKS.md` (סעיפי 6.1–6.5 האחרונים).
+3. לבצע commit שלב 3 ואז להמשיך למשימה 7 (תזמור, `trace.py`, `output.py`, `main.py` על ארבעת התרחישים).
+
+אם ה־token יתחלף שוב: `main.py check-bedrock` בודק את החיבור בקריאה קצרה.
 
 להרצת הבדיקות ב־PowerShell משורש המאגר:
 
