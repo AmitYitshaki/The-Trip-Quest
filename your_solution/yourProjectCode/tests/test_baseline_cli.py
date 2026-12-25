@@ -130,3 +130,14 @@ def test_environment_precedence_and_key_rotation(tmp_path, monkeypatch):
     with patch.dict(os.environ, {}, clear=True):
         config.load_settings()
         assert os.environ["AWS_BEARER_TOKEN_BEDROCK"] == "test-second"
+
+
+def test_standard_aws_credentials_can_replace_the_bearer_token(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "PROJECT_DIR", tmp_path)
+    (tmp_path / ".env").write_text("AWS_REGION=eu-north-1\nBEDROCK_MODEL_ID=mock\n", encoding="utf-8")
+    with patch.dict(os.environ, {"AWS_ACCESS_KEY_ID": "key", "AWS_SECRET_ACCESS_KEY": "secret"}, clear=True):
+        assert config.load_settings().model_id == "mock"
+    with patch.dict(os.environ, {"AWS_PROFILE": "dev"}, clear=True):
+        assert config.load_settings().model_id == "mock"
+    with patch.dict(os.environ, {}, clear=True), pytest.raises(ValueError, match="AWS_BEARER_TOKEN_BEDROCK"):
+        config.load_settings()
