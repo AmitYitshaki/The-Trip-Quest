@@ -4,7 +4,17 @@ from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from trip_quest.agents.base import Agent, amount_text, approve, carried, context_findings, finding, money, veto
+from trip_quest.agents.base import (
+    Agent,
+    amount_text,
+    approve,
+    carried,
+    context_findings,
+    finding,
+    money,
+    revision_action,
+    veto,
+)
 from trip_quest.agents.contracts import LogisticsChoice, LogisticsProposal
 from trip_quest.llm import CallContext
 from trip_quest.models import AgentDecision, ConstraintViolation, PlanDetails, Relaxation, Scenario
@@ -250,6 +260,7 @@ class LogisticsAgent(Agent):
             LOGISTICS_INSTRUCTIONS, menu.context, AgentDecision[LogisticsChoice],
             scenario_id=scenario.scenario_id, max_tokens=PROPOSE_MAX_TOKENS, call_context=call_context,
         )
+        decision = revision_action(decision, revising=previous is not None)
         if decision.action == "veto":
             return AgentDecision(
                 action="veto", summary=decision.summary, payload=None,

@@ -4,7 +4,7 @@ from collections.abc import Collection, Sequence
 from decimal import Decimal
 from typing import Any
 
-from trip_quest.agents.base import Agent, approve, carried, context_findings, finding, money, veto
+from trip_quest.agents.base import Agent, approve, carried, context_findings, finding, money, revision_action, veto
 from trip_quest.agents.contracts import ItineraryChoice, ItineraryItem, ItineraryProposal, LogisticsProposal
 from trip_quest.llm import CallContext
 from trip_quest.models import (
@@ -196,6 +196,7 @@ class ItineraryAgent(Agent):
             ITINERARY_INSTRUCTIONS, context, AgentDecision[ItineraryChoice],
             scenario_id=scenario.scenario_id, max_tokens=PROPOSE_MAX_TOKENS, call_context=call_context,
         )
+        decision = revision_action(decision, revising=bool(previous))
         if decision.action == "veto":
             return AgentDecision(
                 action="veto", summary=decision.summary, payload=None,
@@ -253,7 +254,7 @@ class ItineraryAgent(Agent):
         proposal = ItineraryProposal(days=schedule.days, tradeoffs=schedule.tradeoffs)
         if unplaced:
             return AgentDecision(
-                action="propose", summary=decision.summary, payload=proposal,
+                action=decision.action, summary=decision.summary, payload=proposal,
                 violations=tuple(unplaced), suggestions=decision.suggestions,
             )
         return carried(decision, proposal)

@@ -218,7 +218,7 @@ def test_logistics_revise_keeps_the_previous_choice_and_feedback_in_the_context(
         "hotel_ids": [stay.hotel_id for stay in proposal.lodging],
     }
     assert sent["feedback"] == [item.model_dump(mode="json", exclude_none=True) for item in feedback]
-    assert revised.action == "propose" and revised.payload.destination == "ETH"
+    assert revised.action == "revise" and revised.payload.destination == "ETH"
     assert revised.payload.lodging != proposal.lodging
 
 

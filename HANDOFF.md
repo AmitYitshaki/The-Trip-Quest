@@ -4,26 +4,23 @@
 
 העבודה בענף `feature/04-06-agent-team`. יש לבדוק `git status -sb` ו־`git log -2 --oneline` לפני המשך העבודה. המשתמש ביקש לעבוד בסבבים, לאחד משימות קטנות ולעצור אחרי כל סבב לאישורו. התקשורת איתו בעברית.
 
-הושלמו סעיפים 5.1–5.5 וסעיף 6 במלואו (שלב 3 — הסוכנים, בדיקותיהם המבודדות וקובצי ההגשה). קובץ [TASKS.md](TASKS.md) הוא רשימת המשימות העדכנית. הסבב האחרון הוסיף: חוזי החלטה קומפקטיים (`agents/contracts.py`), בסיס משותף (`agents/base.py`), את `LogisticsAgent`, `ItineraryAgent`, `BudgetAgent` ו־`TravelAgent` (שכבת ההחלטה), `trip_quest/agent_checks.py` לפקודת `main.py agent-check`, ארבע תיקיות `your_solution/stage3-agents/<agent>/` עם `agent.md`, `test_input.json` ו־`test_output.json`, ו־42 בדיקות ב־`tests/test_agents.py`. כל 312 הבדיקות עוברות. ארבע ההרצות המבודדות החיות הושלמו (קריאת מודל אחת לכל סוכן, 14,476 טוקנים סה״כ) והתוצאות והלקחים מתועדים ב־`agent.md`. הטוקן ב־`.env` הוא קצר־תוקף — אם יפוג, לחדש אותו ולבדוק עם `main.py check-bedrock`.
+הושלמו סעיפים 5–7, 8.6 וסעיף 9 במלואו: שלב 3 (הסוכנים וההרצות המבודדות), שלב 4 (תזמור, וטו ותיקונים, הסלמה, יומן ריצה וכתיבת תוצרים) ושמונת קובצי ההגשה ב־`your_solution/outputs/`. קובץ [TASKS.md](TASKS.md) הוא רשימת המשימות העדכנית. הסבב האחרון הוסיף: `trip_quest/trace.py`, `trip_quest/planning.py` (`PlanningState`, `assemble_plan`, `MAX_REQUESTS`), `trip_quest/output.py`, `trip_quest/runner.py`, את `TravelAgent.run`/`collect_reviews`/`request_revision`/`can_approve`/`escalate` ב־`trip_quest/agents/travel_agent.py`, את פקודת `main.py run --scenario/--all`, `tests/test_orchestration.py` (12 בדיקות) ואת שלושת קובצי התיעוד של שלב 4. כל 321 הבדיקות עוברות, והבודק הרשמי על ארבעת התוצרים מחזיר "הכול עבר. אפשר להגיש.".
 
 ## איך להמשיך
 
-המשימה הבאה היא **7** — שלב 4 של PLACE IL (תזמור, פסילות ותיקונים):
+1. **תיעוד והגשה (סעיף 10):** להחליף את `README.md` הראשי ב־3–5 שורות (מה בנינו, כלי ומודל, איך מריצים — 10.2), לעדכן את `your_solution/yourProjectCode/README.md` עם הוראות התקנה והרצה (10.3), לבדוק התקנה בסביבה נקייה (10.4), לוודא שאין `.env`/`.venv`/מפתחות בריפו (10.5), לעדכן את TASKS (10.6), commit סופי + push (10.7) והגשת הקישור בטופס לאחר אישור המשתמש (10.8).
+2. **השלמות קטנות בסעיף 8:** לסמן 8.1–8.5 ו־8.8–8.9 (קובצי הבדיקות קיימים מ־סבבים קודמים) ולהחליט אם לפצל את בדיקות `output.py` לקובץ `tests/test_output.py` (8.7 — הבדיקות כבר קיימות ב־`test_orchestration.py`).
+3. **רשות (סעיף 11):** סרטון הדגמה קצר והצגה חזותית של המסלול והתקציב.
 
-1. `PlanningState` ו־`TravelAgent.run(scenario) -> (plan, trace)` ב־`trip_quest/agents/travel_agent.py` או מודול נפרד: מצב ריצה, סבבים (עד 3), איסוף הצעות מ־`LogisticsAgent`/`ItineraryAgent`/`BudgetAgent`, הרכבת `TripPlan` בקוד ואימותו ב־`validation.py`.
-2. מנגנון וטו ותיקון: העברת ממצאים לסוכן האחראי דרך `revise` של אותו סוכן, ביטול אישורים שהתיישנו, זיהוי הצעה חוזרת, מדידת טוקנים לפי סוכן וסבב.
-3. `escalate` באמצעות `search.generate_alternatives` ו־`InfeasiblePlan` (`violated_constraints`, `question_for_human`, לפחות שתי חלופות מאומתות), ואז `trace.py` (`TraceRecorder`), `output.py` (שמירת `trip_plan_<id>.json` ו־`trace_<id>.json`) והרצה על `s1`–`s4` אל `your_solution/outputs/` ובדיקה עם `validate.py`.
-
-הערה: `main.py agent-check` מריץ בדיקות מבודדות בלבד; פקודת ההרצה המלאה של הצוות תיווסף במשימה 7.5.
-
-להרצת הבדיקות ב־PowerShell משורש המאגר:
+הרצת הבדיקות והצוות ב־PowerShell משורש המאגר:
 
 ```powershell
 Set-Location 'your_solution/yourProjectCode'
-.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest -q                     # 321 בדיקות
+.\.venv\Scripts\python.exe main.py run --all                # ארבעת התרחישים → your_solution/outputs
+py -3 ..\..\instructions_and_data\selfValidationTool\validate.py   # הבודק הרשמי
 ```
-
-התרחישים, הקטלוג, הסכמה והבודק הרשמי נמצאים ב־`instructions_and_data`. כל הבדיקות פועלות מקומית. לא נדרשות קריאות בתשלום ל־AWS עד לבדיקות הסוכנים במשימה 6.
+הטוקן ב־`.env` הוא קצר־תוקף — אם יפוג, לחדש אותו ולבדוק עם `main.py check-bedrock`.
 
 ## החלטות שחשוב לשמר
 
@@ -32,5 +29,8 @@ Set-Location 'your_solution/yourProjectCode'
 - `validate_alternatives` בודקת אילוץ מול התרחיש המקורי ואז בודקת שוב תחת ההקלות. בשילוב עם הסוכן הראשי להעביר `authorized_relaxes` לכל חלופה לפי הסדר. יש צורך בשתי חלופות מלאות ושונות מהותית לפחות.
 - `search.py`: `constraints` הוא אוסף ההקלות המאושרות לאותו חיפוש, ו־`preferences` (`SearchPreferences`) הן הצעות הסוכנים שנבחנות ראשונות ועדיין עוברות את כל הבדיקות. `find_feasible_plan` מחזיר `status` — `feasible`, `infeasible` או `incomplete` — עם `evidence` לכל שלב, `violations` ו־`limits`. `infeasible` מוצהר רק כאשר כל היעדים נפסלו בכללים, בתחבורה, בלינה או בחסם העלות. חיפוש חלקי אינו הוכחת אי־היתכנות. הדירוג: רצונות שנענו, אחר כך מחיר, אחר כך זמן פנוי. `find_feasible_plan` בונה את לוח הזמנים ב־`build_schedule` ומריץ `validate_plan` על כל הצעה.
 - `generate_alternatives` מחזיר חלופות שעברו `validate_alternatives`. חלופה נשמרת רק אם היא נכשלת בתרחיש המקורי בדיוק באילוצים שהיא מצהירה עליהם. ב־`s4` נוצרות ארבע חלופות (`budget`, `passport`, `abroad_only`, `everyone_travels`) והפשרות בחלופה מתעדות את המחיר, את המועד הנדרש לדרכון של יעל (2027-06-11) ואת המטייל שאינו נוסע.
-- לחישוב עלויות להשתמש ב־`calculate_budget` ובמחירי הקטלוג. חריגה מאושרת מהתקרה עדיין דורשת דיווח מדויק. בתרחיש `s4` החסם בלונדון הוא 21,305 ₪ לפני פעילויות מול 17,000 ₪, והוא מחושב מהתרחיש ומהקטלוג. `s1`–`s3` נפתרים באילת ב־`H-ETH-1` עם מענה מלא לכל הרצונות.
+- לחישוב עלויות להשתמש ב־`calculate_budget` ובמחירי הקטלוג. חריגה מאושרת מהתקרה עדיין דורשת דיווח מדויק. בתרחיש `s4` החסם בלונדון הוא 21,305 ₪ לפני פעילויות מול 17,000 ₪, והוא מחושב מהתרחיש ומהקטלוג. `s1`–`s3` נפתרים באילת עם `H-ETH-1` (ב־`s2` נבחר מלון זול יותר והפשרה על "שקט" מתועדת ב־`tradeoffs`).
+- **תזמור (שלב 4):** `TravelAgent.run(scenario)` מחזיר `(plan, trace)`; כל בקשה נרשמת כ־`AgentRequest` ותשובה כ־`AgentResult` (`PlanningState.request/accept`), `round` 1–3, ו־`plan_version` גדל בכל שינוי הצעה. וטו של המסלול בהצעה הראשונה או ממצאי בדיקה אינם מסלימים: הסוכן הראשי בוחר יעד (`decide_next_action`), נרשם `travel_agent veto` → `revise`, והסוכן האחראי מחזיר הצעה מתוקנת. "הערות רכות" (פעילות שלא שובצה) מניעות סבב שיפור אחד בלבד; הצעה חוזרת ללא שינוי מעבירה את התיקון לסוכן השני (`state.repeated`). `MAX_REQUESTS=18` הגנת תפעולית.
+- **הסלמה:** `InfeasiblePlan` נבנה מ־`search.find_feasible_plan` (ממצאי יעד/חסם → `violated_constraints` בעברית), שאלה אחת מהסוכן הראשי, ו־`alternatives` מ־`search.generate_alternatives` לאחר `validate_alternatives` (אם נוצרה חלופה אחת — מתווספת התוכנית הנוכחית עם `relaxes` שהיא מפרה).
+- **תוצרים:** `output.save_outputs` כותב זוג `.tmp` ומחליף יחד לאחר `check_products` (`validate_output_schema` + `validate_plan`/`validate_alternatives` + `validate_trace`); אף פעם לא נכתב קובץ שנכשל. `runner.usage_by_agent` מסכם טוקנים לפי סוכן וסבב.
 - המעקב אחרי הכיסוי של חיובי AWS Marketplace בקרדיטים נשאר פתוח בסעיף 1.1. המשך העבודה המקומית אינו תלוי בו.

@@ -6,7 +6,7 @@ from decimal import Decimal
 from typing import Any
 from uuid import uuid4
 
-from trip_quest.llm import CallContext, LLMClient
+from trip_quest.llm import CallContext, InvalidModelResponse, LLMClient
 from trip_quest.models import AgentDecision, ConstraintViolation
 from trip_quest.repository import TravelRepository
 
@@ -39,7 +39,22 @@ class Agent:
             round=1,
             request_id=f"{self.role}-{uuid4().hex[:10]}",
         )
-        return self.client.generate_structured(instructions, context, response_model, max_tokens, call_context=call)
+        try:
+            return self.client.generate_structured(
+                instructions, context, response_model, max_tokens, call_context=call,
+            )
+        except InvalidModelResponse:
+            # One fresh attempt for a truncated or otherwise unusable answer.
+            return self.client.generate_structured(
+                instructions, context, response_model, max_tokens, call_context=call,
+            )
+
+
+def revision_action(decision: AgentDecision, *, revising: bool) -> AgentDecision:
+    """A corrected proposal counts as a revision even when the model calls it a proposal."""
+    if revising and decision.action == "propose":
+        return decision.model_copy(update={"action": "revise"})
+    return decision
 
 
 def _decimal(value: Decimal | int | float) -> Decimal:

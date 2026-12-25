@@ -36,6 +36,9 @@ def main() -> int:
     agent_parser.add_argument(
         "--dry-run", action="store_true", help="Write test_input.json without calling the model",
     )
+    run_parser = subcommands.add_parser("run", help="Run the agent team and save the output files")
+    run_parser.add_argument("--scenario", choices=("s1", "s2", "s3", "s4"), help="One scenario (default s1)")
+    run_parser.add_argument("--all", action="store_true", help="Run all four scenarios")
     args = parser.parse_args()
 
     if args.command == "check-bedrock":
@@ -79,6 +82,30 @@ def main() -> int:
             print(f"Token usage: {client.reported_usage}")
             print(f"Model calls: {len(client.call_records)}")
             return 0
+
+        if args.command == "run":
+            from trip_quest.models import InfeasiblePlan
+            from trip_quest.runner import run_scenario
+
+            scenario_ids = ("s1", "s2", "s3", "s4") if args.all else (args.scenario or "s1",)
+            failed = False
+            for scenario_id in scenario_ids:
+                try:
+                    result = run_scenario(scenario_id)
+                except (BedrockRequestError, InvalidModelResponse, ValueError, OSError) as error:
+                    print(f"{scenario_id}: failed: {error}")
+                    failed = True
+                    continue
+                usage = result.usage or {}
+                print(
+                    f"{scenario_id}: {result.plan.status} | {result.plan_path.name} | "
+                    f"{result.trace_path.name} | tokens {usage.get('totalTokens', 0)} | calls {result.calls}"
+                )
+                if result.by_agent:
+                    print(f"  tokens by agent/round: {result.by_agent}")
+                if isinstance(result.plan, InfeasiblePlan):
+                    print(f"  question: {result.plan.question_for_human}")
+            return 1 if failed else 0
 
         repository = TravelRepository()
         scenario = repository.load_scenario(args.scenario)

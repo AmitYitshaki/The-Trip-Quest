@@ -887,7 +887,8 @@ def generate_alternatives(
                 alternative = _as_alternative(scenario, result.plan, result.costs, relaxes, party, catalog)
                 if _justified(alternative, scenario, catalog):
                     alternatives.append(alternative)
-                    break
+                    if len(alternatives) >= max_alternatives:
+                        return _validated_alternatives(alternatives, scenario, catalog)
     return _validated_alternatives(alternatives, scenario, catalog)
 
 
