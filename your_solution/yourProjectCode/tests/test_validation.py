@@ -8,7 +8,7 @@ from trip_quest.models import AlternativePlan, DayPlan, DocumentRequirement, Fea
 from trip_quest.repository import TravelRepository
 from trip_quest.services.budget import calculate_budget
 from trip_quest.services.eligibility import required_documents
-from trip_quest.services.validation import evaluate_wishes, validate_plan
+from trip_quest.services.validation import evaluate_wishes, validate_alternatives, validate_output_schema, validate_plan
 
 
 @pytest.fixture
@@ -389,3 +389,220 @@ def test_alternative_cannot_apply_its_own_budget_relaxation(plan, scenario):
     issue, = validate_plan(alternative, scenario)
     assert (issue.constraint, issue.expected, issue.actual) == ("budget", "17000", "17475")
     assert validate_plan(alternative, scenario, relaxes=("budget",)) == []
+
+
+@pytest.fixture
+def alternatives(plan, scenario):
+    """One expensive proposal and one smaller party within the original cap."""
+    scenario.group_budget_ils = 15000
+    full = AlternativePlan(**plan.model_dump(), relaxes=["budget"])
+    smaller = AlternativePlan(**plan.model_dump(exclude={"scenario_id"}), relaxes=["everyone_travels"])
+    absent = smaller.traveler_ids.pop()
+    for booking in smaller.transport:
+        booking.traveler_ids.remove(absent)
+    smaller.lodging[-1].rooms.pop()
+    for day in smaller.days:
+        day.items = [item for item in day.items if item.traveler_ids != [absent]]
+        for item in day.items:
+            item.traveler_ids = [t for t in item.traveler_ids if t != absent]
+    smaller.budget = calculate_budget(smaller, scenario).budget
+    return full, smaller
+
+
+def test_alternatives_are_independent_and_do_not_change_original_limits(alternatives, scenario):
+    full, smaller = alternatives
+    before = [scenario.model_dump(), full.model_dump(), smaller.model_dump()]
+    assert validate_alternatives(alternatives, scenario) == []
+    assert validate_alternatives([full.model_dump(mode="json"), smaller], scenario,
+                                 authorized_relaxes=[{"budget"}, {"everyone_travels"}]) == []
+    assert before == [scenario.model_dump(), full.model_dump(), smaller.model_dump()]
+    assert [i.constraint for i in validate_plan(full, scenario)] == ["budget"]
+    assert [i.constraint for i in validate_plan(smaller, scenario)] == ["everyone_travels"]
+
+
+def test_permissions_are_checked_by_position_without_leaking_between_options(alternatives, scenario):
+    issues = validate_alternatives(alternatives, scenario, authorized_relaxes=[{"everyone_travels"}, {"budget"}])
+    assert {i.constraint for i in issues} == {"relaxes", "budget", "everyone_travels", "alternatives"}
+    assert {i.item_id for i in issues if i.constraint == "relaxes"} == {"budget", "everyone_travels"}
+    assert issues[-1].actual == "0"
+    with pytest.raises(ValueError, match="per alternative"):
+        validate_alternatives(alternatives, scenario, authorized_relaxes=[{"budget"}])
+
+
+@pytest.mark.parametrize("unused", ["passport", "everyone_travels", "abroad_only"])
+def test_each_declared_relaxation_must_address_a_real_constraint(alternatives, scenario, unused):
+    alternatives[0].relaxes.append(unused)
+    issues = validate_alternatives(alternatives, scenario)
+    assert [(i.constraint, i.item_id) for i in issues] == [("relaxes", unused), ("alternatives", None)]
+    assert issues[-1].actual == "1"
+
+
+def test_false_price_is_not_evidence_for_a_budget_relaxation(alternatives, scenario):
+    full, smaller = alternatives
+    scenario.group_budget_ils = 20000
+    full.budget.total += 10000
+    issues = validate_alternatives([full, smaller], scenario)
+    assert {(i.constraint, i.item_id) for i in issues} >= {("relaxes", "budget"), ("budget", "budget.total")}
+    assert issues[-1].actual == "1"
+
+
+def test_approved_budget_relaxation_still_checks_prices_and_hard_constraints(alternatives, scenario):
+    full, smaller = alternatives
+    full.budget.total = 1
+    full.transport.pop()
+    issues = validate_alternatives([full, smaller], scenario, authorized_relaxes=[{"budget"}, {"everyone_travels"}])
+    assert any(i.constraint == "budget" and i.item_id == "budget.total" for i in issues)
+    assert any(i.constraint == "transport" and i.traveler_id == full.traveler_ids[0] for i in issues)
+    assert issues[-1].actual == "1"
+
+
+def test_two_different_transport_choices_may_use_the_same_combination_of_relaxations(alternatives, scenario):
+    full, _ = alternatives
+    scenario.abroad_only = True
+    full.relaxes.append("abroad_only")
+    flight = full.model_copy(deep=True)
+    flight.relaxes.reverse()
+    flight.transport[0].transport_id = "T-ETH-F1"
+    flight.budget = calculate_budget(flight, scenario).budget
+    assert validate_alternatives([full, flight], scenario) == []
+    flight.relaxes.remove("abroad_only")
+    findings = validate_alternatives([full, flight], scenario)
+    assert any(i.constraint == "abroad_only" and "2" in i.message for i in findings)
+
+
+def test_cosmetic_changes_and_booking_splits_are_not_material(alternatives, scenario):
+    full, smaller = alternatives
+    copy = full.model_copy(deep=True)
+    copy.tradeoffs.clear()
+    copy.traveler_ids = None
+    copy.days.reverse()
+    copy.days[1].items.reverse()
+    copy.days[1].items[0].traveler_ids.reverse()
+    copy.transport.reverse()
+    booking = copy.transport[0]
+    copy.transport.append(booking.model_copy(update={"traveler_ids": [booking.traveler_ids.pop()]}))
+    stay = copy.lodging[0]
+    change = stay.check_in + timedelta(days=2)
+    copy.lodging.append(stay.model_copy(deep=True, update={"check_in": change}))
+    stay.check_out = change
+    stay.rooms[0].traveler_ids.reverse()
+    copy.lodging.reverse()
+    assert validate_plan(copy, scenario, relaxes=["budget"]) == []
+    findings = validate_alternatives([full, copy], scenario)
+    assert {i.item_id for i in findings} == {"alternatives[1]", None}
+    assert findings[-1].actual == "1"
+    duplicate, = validate_alternatives([full, smaller, copy], scenario)
+    assert duplicate.item_id == "alternatives[2]"
+
+
+def test_only_complete_distinct_valid_options_count(alternatives, scenario):
+    full, smaller = alternatives
+    for choices in ([], [full]):
+        finding, = validate_alternatives(choices, scenario)
+        assert finding.constraint == "alternatives" and finding.actual == str(len(choices))
+    assert validate_alternatives([full, smaller], scenario) == []
+    smaller.scenario_id = "unrelated"
+    smaller.days.pop()
+    issues = validate_alternatives([full, smaller], scenario)
+    assert {i.constraint for i in issues} >= {"schema", "days", "alternatives"}
+    assert issues[-1].actual == "1"
+
+
+@pytest.mark.parametrize("bad", [
+    {"relaxes": []}, {"relaxes": ["budget", "budget"]}, {"budget": None},
+    {"relaxes": ["dietary"]}, {"status": "infeasible"}, {"days": []},
+])
+def test_corrupt_alternative_is_located_and_other_candidates_are_still_checked(alternatives, scenario, bad):
+    full, smaller = alternatives
+    candidate = {**full.model_dump(), **bad}
+    issues = validate_alternatives([candidate, full, smaller], scenario)
+    assert issues and all(i.constraint == "schema" and i.item_id.startswith("alternatives[0].") for i in issues)
+
+
+def test_declaring_a_relaxation_alone_is_not_a_complete_trip(alternatives, scenario):
+    findings = validate_alternatives([*alternatives, {"relaxes": ["budget"]}], scenario)
+    assert {i.item_id for i in findings} >= {"alternatives[2].transport", "alternatives[2].lodging",
+                                            "alternatives[2].days", "alternatives[2].budget"}
+    assert all(i.constraint == "schema" for i in findings)
+
+
+def test_passport_relaxation_requires_an_actual_expiry_and_does_not_waive_other_rules(alternatives, scenario):
+    full, _ = alternatives
+    athens = full.model_copy(deep=True)
+    athens.destination = "ATH"
+    athens.relaxes = ["passport"]
+    athens.transport[0].transport_id = "T-ATH-F1"
+    athens.transport[1].transport_id = "T-ATH-R2"
+    for stay in athens.lodging:
+        stay.hotel_id = "H-ATH-2"
+    for day in athens.days:
+        day.items = []
+    athens.budget = calculate_budget(athens, scenario).budget
+    assert validate_alternatives([full, athens], scenario, authorized_relaxes=[("budget",), ("passport",)]) == []
+    scenario.travelers[-1].passport_expires += timedelta(days=365)
+    issues = validate_alternatives([full, athens], scenario)
+    assert any(i.constraint == "relaxes" and i.item_id == "passport" for i in issues)
+    assert issues[-1].actual == "1"
+
+
+def test_alternative_is_revalidated_after_nested_edits(alternatives, scenario):
+    full, smaller = alternatives
+    full.relaxes.append("unknown")
+    smaller.transport.clear()
+    findings = validate_alternatives([full, smaller], scenario)
+    assert {i.item_id for i in findings if i.constraint == "schema"} == {
+        "alternatives[0].relaxes.1", "alternatives[1].transport",
+    }
+    assert findings[-1].actual == "0"
+
+
+def test_official_example_and_complete_escalation_pass_output_schema(plan, alternatives):
+    payload = plan.model_dump(mode="json", exclude_none=True)
+    assert validate_output_schema(payload) == []
+    record = {
+        "scenario_id": plan.scenario_id,
+        "status": "infeasible",
+        "violated_constraints": ["תקציב הקבוצה אינו מספיק להרכב המלא."],
+        "question_for_human": "האם להגדיל את התקציב או לצמצם את הקבוצה?",
+        "alternatives": [alt.model_dump(mode="json", exclude_none=True) for alt in alternatives],
+    }
+    assert validate_output_schema(record) == []
+    record["alternatives"][1]["transport"][0].pop("date")
+    issue, = validate_output_schema(record)
+    assert issue.item_id == "alternatives[1].transport[0].date"
+
+
+@pytest.mark.parametrize("payload, fields", [
+    (None, {"$"}), ([], {"$"}), ({}, {"scenario_id", "status"}),
+    ({"scenario_id": "s0", "status": "unknown"}, {"status"}),
+    ({"scenario_id": "s0", "status": "feasible"}, {"destination", "transport", "lodging", "days", "budget"}),
+    ({"scenario_id": "s0", "status": "infeasible"}, {"violated_constraints", "question_for_human", "alternatives"}),
+])
+def test_schema_reports_missing_fields_for_each_status(payload, fields):
+    findings = validate_output_schema(payload)
+    assert all(i.constraint == "schema" for i in findings)
+    assert {i.item_id for i in findings} == fields
+
+
+def test_schema_rejects_blank_escalation_and_incomplete_alternatives(plan):
+    report = dict(
+        scenario_id=plan.scenario_id, status="infeasible", violated_constraints=[" "],
+        question_for_human="  ", alternatives=[{"relaxes": ["budget"]}, {"relaxes": []}],
+    )
+    fields = {i.item_id for i in validate_output_schema(report)}
+    assert fields >= {"question_for_human", "violated_constraints[0]", "alternatives[0].days",
+                      "alternatives[1].relaxes", "alternatives[1].budget"}
+    report["alternatives"] = [{**plan.model_dump(mode="json"), "relaxes": ["budget"]}]
+    assert any(i.item_id == "alternatives" for i in validate_output_schema(report))
+
+
+def test_schema_checks_nested_fields_and_prevents_self_relaxation(plan):
+    data = plan.model_dump(mode="json", exclude_none=True)
+    data["transport"][0].pop("date")
+    data["days"][1]["items"][0].pop("end")
+    assert {i.item_id for i in validate_output_schema(data)} == {"transport[0].date", "days[1].items[0].end"}
+    data = plan.model_dump(mode="json", exclude_none=True)
+    data["relaxes"] = ["budget"]
+    data["budget"]["total"] = -1
+    data["transport"][0]["date"] = "2027-02-30"
+    assert {i.item_id for i in validate_output_schema(data)} >= {"relaxes", "budget.total", "transport[0].date"}

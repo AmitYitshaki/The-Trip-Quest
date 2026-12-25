@@ -1,10 +1,18 @@
-"""Collect actionable findings for a typed trip plan or a single alternative."""
+"""Collect actionable findings for trip plans and proposed alternatives."""
 
+import json
 from collections import Counter, defaultdict
-from collections.abc import Collection
-from datetime import date
+from collections.abc import Collection, Mapping, Sequence
+from datetime import date, timedelta
+from functools import lru_cache
 
+from jsonschema import Draft202012Validator
+from pydantic import TypeAdapter, ValidationError
+
+from trip_quest.config import OUTPUT_FORMAT_DIR
 from trip_quest.models import (
+    AlternativePlan,
+    BudgetCategories,
     ConstraintViolation,
     CostSummary,
     DestinationRules,
@@ -15,6 +23,7 @@ from trip_quest.models import (
     Tradeoff,
     TransportOption,
     Traveler,
+    TripPlan,
 )
 from trip_quest.repository import TravelRepository
 from trip_quest.services.budget import InvalidCharge, calculate_budget, check_budget
@@ -35,6 +44,68 @@ from trip_quest.services.scheduling import (
 
 
 _DEFAULT_REPOSITORY = TravelRepository()
+_TRIP_PLAN = TypeAdapter(TripPlan)
+
+
+@lru_cache(maxsize=1)
+def _output_schema() -> Draft202012Validator:
+    schema = json.loads((OUTPUT_FORMAT_DIR / "trip_plan.schema.json").read_bytes())
+    Draft202012Validator.check_schema(schema)
+    return Draft202012Validator(schema)
+
+
+def _field_path(parts: Collection[str | int]) -> str:
+    path = ""
+    for part in parts:
+        if isinstance(part, int):
+            path += f"[{part}]"
+        else:
+            path += ("." if path else "") + part
+    return path or "$"
+
+
+def validate_output_schema(payload: object) -> list[ConstraintViolation]:
+    """Check decoded JSON against the official schema and the status-specific plan models.
+
+    This checks structure only. Catalog, scenario and relaxation checks require
+    validate_plan or validate_alternatives with the original scenario.
+    """
+    findings = []
+    checked_objects = set()
+    for error in _output_schema().iter_errors(payload):
+        path = _field_path(error.absolute_path)
+        if error.validator == "required":
+            # jsonschema repeats the same parent path for each missing field.
+            if path in checked_objects:
+                continue
+            checked_objects.add(path)
+            for key in error.validator_value:
+                if key not in error.instance:
+                    field = _field_path([*error.absolute_path, key])
+                    findings.append(ConstraintViolation(
+                        constraint="schema", item_id=field, message=f"חסר שדה חובה: {field}.",
+                        expected="שדה חובה", actual="חסר",
+                    ))
+        else:
+            findings.append(ConstraintViolation(
+                constraint="schema", item_id=path, message=f"הערך בנתיב {path} אינו תואם לסכמה הרשמית.",
+                expected=str(error.validator_value), actual=str(error.validator),
+            ))
+    if findings:
+        return findings
+
+    try:
+        _TRIP_PLAN.validate_python(payload)
+    except ValidationError as error:
+        for detail in error.errors(include_input=False, include_url=False):
+            # Pydantic includes the selected union tag, which is not part of the JSON path.
+            path = _field_path(detail["loc"][1:])
+            findings.append(ConstraintViolation(
+                constraint="schema", item_id=path,
+                message=f"השדה {path} חסר או אינו תקין עבור סוג התוכנית שנבחר.",
+                expected=detail["msg"], actual=detail["type"],
+            ))
+    return findings
 
 
 def _quiet_stay_gaps(
@@ -314,4 +385,125 @@ def validate_plan(
             ))
     else:
         findings.extend(_check_costs(plan, costs, scenario, relaxes))
+    return findings
+
+
+def _alternative_key(plan: AlternativePlan, scenario: Scenario) -> tuple:
+    """Identify actual choices, independent of display order and booking splits.
+
+    A time change alone does not offer a new choice of activities to a traveler.
+    Compare each room by night so splitting the same stay cannot create a second trip.
+    """
+    travelers = frozenset(active_travelers(plan, scenario))
+    tickets = sorted(
+        (traveler, booking.transport_id, booking.date)
+        for booking in plan.transport for traveler in booking.traveler_ids
+    )
+    rooms = sorted(
+        (stay.check_in + timedelta(days=offset), stay.hotel_id, room.room_type, tuple(sorted(room.traveler_ids)))
+        for stay in plan.lodging for offset in range((stay.check_out - stay.check_in).days)
+        for room in stay.rooms
+    )
+    activities = sorted(
+        (traveler, slot.activity_id)
+        for day in plan.days for slot in day.items for traveler in slot.traveler_ids
+    )
+    return plan.destination, travelers, tuple(tickets), tuple(rooms), tuple(activities)
+
+
+def _check_alternative(
+    plan: AlternativePlan,
+    scenario: Scenario,
+    authorized: Collection[Relaxation] | None,
+    catalog: TravelRepository,
+) -> list[ConstraintViolation]:
+    """Verify each requested exception independently against the unmodified scenario."""
+    strict = validate_plan(plan, scenario, repository=catalog)
+    active = {issue.constraint for issue in strict}
+    requested = set(plan.relaxes)
+    if authorized is not None:
+        requested.intersection_update(authorized)
+    approved = requested & active
+    # Re-run the actual checks. A budget exception lifts caps but never hides
+    # an incorrect catalog price, even though both findings are named "budget".
+    remaining = validate_plan(plan, scenario, approved, repository=catalog) if approved else strict
+    lifted = Counter(i.constraint for i in strict) - Counter(i.constraint for i in remaining)
+    findings = []
+    for key in plan.relaxes:
+        if authorized is not None and key not in authorized:
+            message = f"הסוכן הראשי לא אישר לשחרר את האילוץ {key} בחלופה זו."
+        elif key not in lifted:
+            message = f"החלופה אינה מפרה את האילוץ {key} בתרחיש המקורי ולכן אין הצדקה לשחררו."
+        else:
+            continue
+        findings.append(ConstraintViolation(
+            constraint="relaxes", item_id=key, message=message,
+            expected="אילוץ פעיל ומאושר לשחרור", actual=key,
+        ))
+    return findings + remaining
+
+
+def validate_alternatives(
+    alternatives: Sequence[AlternativePlan | Mapping[str, object]],
+    scenario: Scenario,
+    *,
+    authorized_relaxes: Sequence[Collection[Relaxation]] | None = None,
+    repository: TravelRepository | None = None,
+) -> list[ConstraintViolation]:
+    """Verify proposed alternatives for escalation, without changing the original trip.
+
+    Only a violation verified against the original scenario can be relaxed. The
+    lead agent may further restrict each proposal with a grant at the same index.
+    An alternative's own relaxes never affect validation of a regular plan.
+    """
+    catalog = repository if repository is not None else _DEFAULT_REPOSITORY
+    findings = []
+    distinct: dict[tuple, int] = {}
+    if authorized_relaxes is not None and (
+        len(authorized_relaxes) != len(alternatives)
+        or any(not isinstance(grant, Collection) or isinstance(grant, str) for grant in authorized_relaxes)
+    ):
+        raise ValueError("Expected one collection of authorized relaxations per alternative")
+    for index, candidate in enumerate(alternatives):
+        number = index + 1
+        # Revalidate mutable nested lists, even when the input already has a model type.
+        data = candidate
+        if isinstance(candidate, AlternativePlan):
+            data = candidate.model_dump(warnings=False)
+            categories = getattr(candidate.budget, "by_category", None)
+            if isinstance(categories, BudgetCategories):
+                # Preserve the distinction between omitted and explicitly reported zeroes.
+                data["budget"]["by_category"] = categories.model_dump(exclude_unset=True)
+        try:
+            plan = AlternativePlan.model_validate(data)
+        except ValidationError as error:
+            for detail in error.errors(include_input=False, include_url=False):
+                path = ".".join(str(part) for part in detail["loc"]) or "plan"
+                findings.append(ConstraintViolation(
+                    constraint="schema", item_id=f"alternatives[{index}].{path}",
+                    message=f"חלופה {number}: השדה {path} חסר או אינו תקין.",
+                    expected="תוכנית חלופית מלאה", actual=detail["type"],
+                ))
+            continue
+
+        grant = authorized_relaxes[index] if authorized_relaxes is not None else None
+        issues = _check_alternative(plan, scenario, grant, catalog)
+        if issues:
+            findings.extend(issue.model_copy(update={"message": f"חלופה {number}: {issue.message}"}) for issue in issues)
+            continue
+        key = _alternative_key(plan, scenario)
+        if key in distinct:
+            findings.append(ConstraintViolation(
+                constraint="alternatives", item_id=f"alternatives[{index}]",
+                message=f"חלופה {number} חוזרת על הבחירות של חלופה {distinct[key]}.",
+                expected="חלופה שונה מהותית", actual=str(distinct[key]),
+            ))
+        else:
+            distinct[key] = number
+
+    if len(distinct) < 2:
+        findings.append(ConstraintViolation(
+            constraint="alternatives", message=f"נדרשות לפחות שתי חלופות תקינות ושונות מהותית. נמצאו {len(distinct)}.",
+            expected="2+", actual=str(len(distinct)),
+        ))
     return findings
