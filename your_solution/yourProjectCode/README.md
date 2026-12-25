@@ -14,6 +14,7 @@ copy .env.example .env      # למלא AWS_REGION, BEDROCK_MODEL_ID, AWS_BEARER_
 ```
 
 - דרישות: Python 3.13, חשבון Amazon Bedrock עם גישה ל־`global.anthropic.claude-haiku-4-5-20251001-v1:0` באזור `eu-north-1`. משתני הסביבה בסביבת התהליך גוברים על קובץ `.env`.
+- אין מפתחות בריפו (הריפו ציבורי): `.env` נשאר מקומי, ו־`.env.example` מכיל שמות משתנים ריקים. כל מריץ מספק את פרטי ה־Bedrock שלו — דרך `.env` או משתני סביבה; אפשר להחליף את `BEDROCK_MODEL_ID` בכל מודל Bedrock אחר שתומך ב־Converse וב־Structured Outputs. הבדיקות (`pytest`) והפקודות `inspect`/`baseline-validate` אינן דורשות AWS כלל.
 - הפלט נכתב ל־`your_solution/outputs/` כזוג לכל תרחיש: `trip_plan_<id>.json` ו־`trace_<id>.json`, רק לאחר אימות סכימה, אילוצים ותקינות יומן.
 - בדיקת קבלה רשמית: מהשורש `.\.\.\..\..\py -3 instructions_and_data\selfValidationTool\validate.py` (או `py -3 instructions_and_data/selfValidationTool/validate.py` מתוך הריפו).
 
