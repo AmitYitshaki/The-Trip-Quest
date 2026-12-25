@@ -9,7 +9,6 @@ from trip_quest.config import OUTPUT_DIR
 from trip_quest.models import FeasiblePlan, InfeasiblePlan
 from trip_quest.services.validation import validate_output_schema
 
-
 TripResult = FeasiblePlan | InfeasiblePlan
 
 
@@ -30,12 +29,20 @@ def _atomic_write(path: Path, content: str) -> Path:
     return path
 
 
-def save_trip_plan(plan: TripResult, output_dir: Path = OUTPUT_DIR) -> Path:
-    """Validate the schema and write trip_plan_<scenario>.json without touching old files on error."""
+def _validated_payload(plan: TripResult, scenario_id: str | None = None) -> dict[str, Any]:
+    """Serialize a plan and reject it before any write when its schema or identity is wrong."""
+    if scenario_id is not None and plan.scenario_id != scenario_id:
+        raise ValueError(f"The plan belongs to {plan.scenario_id}, not {scenario_id}")
     payload = plan_payload(plan)
     issues = validate_output_schema(payload)
     if issues:
         raise ValueError("התוכנית אינה תואמת לסכמה: " + "; ".join(item.message for item in issues))
+    return payload
+
+
+def save_trip_plan(plan: TripResult, output_dir: Path = OUTPUT_DIR) -> Path:
+    """Validate the schema and write trip_plan_<scenario>.json without touching old files on error."""
+    payload = _validated_payload(plan)
     directory = Path(output_dir)
     directory.mkdir(parents=True, exist_ok=True)
     return _atomic_write(directory / f"trip_plan_{plan.scenario_id}.json", _text(payload))
@@ -58,12 +65,7 @@ def save_outputs(
     Both files are fully written as temporary files first and only then replace
     the previous pair, so a failure never leaves a half pair behind.
     """
-    if plan.scenario_id != scenario_id:
-        raise ValueError(f"The plan belongs to {plan.scenario_id}, not {scenario_id}")
-    payload = plan_payload(plan)
-    issues = validate_output_schema(payload)
-    if issues:
-        raise ValueError("התוכנית אינה תואמת לסכמה: " + "; ".join(item.message for item in issues))
+    payload = _validated_payload(plan, scenario_id)
     directory = Path(output_dir)
     directory.mkdir(parents=True, exist_ok=True)
     plan_path = directory / f"trip_plan_{scenario_id}.json"

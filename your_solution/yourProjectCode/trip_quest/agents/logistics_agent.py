@@ -17,7 +17,15 @@ from trip_quest.agents.base import (
 )
 from trip_quest.agents.contracts import LogisticsChoice, LogisticsProposal
 from trip_quest.llm import CallContext
-from trip_quest.models import AgentDecision, ConstraintViolation, PlanDetails, Relaxation, Scenario
+from trip_quest.models import (
+    AgentDecision,
+    ConstraintViolation,
+    DestinationRules,
+    PlanDetails,
+    Relaxation,
+    Scenario,
+    Traveler,
+)
 from trip_quest.services import search
 from trip_quest.services.eligibility import check_destination, check_passport, required_documents
 from trip_quest.services.scheduling import (
@@ -26,7 +34,6 @@ from trip_quest.services.scheduling import (
     check_room_assignments,
     check_transport_bookings,
 )
-
 
 PROPOSE_MAX_TOKENS = 1200
 ROOM_MENU_SIZE = 6
@@ -451,7 +458,7 @@ class LogisticsAgent(Agent):
         return veto(summary, violations)
 
     def _document_findings(
-        self, plan: PlanDetails, participants: dict, rules
+        self, plan: PlanDetails, participants: dict[str, Traveler], rules: DestinationRules
     ) -> list[ConstraintViolation]:
         findings = []
         holders: dict[str, set[str]] = {}

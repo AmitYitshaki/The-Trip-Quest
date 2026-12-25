@@ -26,7 +26,6 @@ from trip_quest.services import search
 from trip_quest.services.validation import validate_alternatives, validate_plan
 from trip_quest.trace import MAX_ROUNDS, TraceRecorder, validate_trace
 
-
 DECIDE_MAX_TOKENS = 768
 
 TRAVEL_AGENT_INSTRUCTIONS = """אתה סוכן הנסיעות הראשי שמנהל את תכנון הטיול. לפניך מצב התכנון (board) וממצאי הבדיקה

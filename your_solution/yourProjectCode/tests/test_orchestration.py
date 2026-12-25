@@ -16,7 +16,6 @@ from trip_quest.services import search
 from trip_quest.services.validation import validate_alternatives, validate_plan
 from trip_quest.trace import TraceRecorder, validate_trace
 
-
 REPOSITORY = TravelRepository()
 PARTY = ["noa", "dana", "itai", "ran", "yael"]
 
@@ -255,7 +254,7 @@ def test_three_rounds_without_agreement_escalate_with_the_open_findings(monkeypa
 
 
 def test_a_run_that_exceeds_its_request_budget_stops_with_a_clear_error(monkeypatch):
-    import trip_quest.planning as planning
+    from trip_quest import planning
 
     monkeypatch.setattr(planning, "MAX_REQUESTS", 2)
     scenario = load("s1")
@@ -312,6 +311,10 @@ def test_trace_recorder_and_validator_report_structural_problems():
         dict(trace[1], step=3),
     ]
     assert "trace: יש וטו בתוכנית feasible בלי תיקון." in validate_trace(vetoed, "feasible")
+    invalid_action = [trace[0], dict(trace[1], step=2, action="review")]
+    assert validate_trace(invalid_action, "feasible") == [
+        "trace: הפעולה 'review' בשורה 2 אינה חוקית (מותר: propose, veto, revise, approve, escalate).",
+    ]
 
 
 def test_outputs_are_written_as_a_pair_and_guarded_by_the_plan_identity(tmp_path):

@@ -34,3 +34,4 @@ copy .env.example .env      # למלא AWS_REGION, BEDROCK_MODEL_ID, AWS_BEARER_
 - `trip_quest/services/` — לוגיקה דטרמיניסטית: `eligibility.py`, `scheduling.py`, `budget.py`, `validation.py`, `search.py`.
 - `trip_quest/agents/` — חוזי החלטה (`contracts.py`), בסיס משותף (`base.py`) וארבעת הסוכנים.
 - `tests/` — 326 בדיקות; ארכיטקטורה, פרומפטים ותיעוד שלבי PLACE IL ב־`your_solution/` וב־`TASKS.md` בשורש הריפו.
+- בדיקת סגנון סטטית (אופציונלית, ראו `requirements-dev.txt`): `.venv\Scripts\python.exe -m ruff check` לפי `pyproject.toml`.

@@ -2,7 +2,7 @@
 
 from collections.abc import Collection
 from dataclasses import dataclass
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 
 from trip_quest.models import (
     BudgetBreakdown,
@@ -16,7 +16,6 @@ from trip_quest.models import (
 )
 from trip_quest.repository import TravelRepository
 from trip_quest.services.scheduling import get_trip_dates
-
 
 _DEFAULT_REPOSITORY = TravelRepository()
 _AGORA = Decimal("0.01")

@@ -44,7 +44,6 @@ from trip_quest.services.scheduling import (
 )
 from trip_quest.services.validation import evaluate_wishes, validate_alternatives, validate_plan
 
-
 _DEFAULT_REPOSITORY = TravelRepository()
 _AGORA = Decimal("0.01")
 RELAXATIONS: tuple[Relaxation, ...] = ("budget", "passport", "abroad_only", "everyone_travels")
@@ -460,18 +459,17 @@ def estimate_minimum_cost(
     relaxations = _relaxations(relaxes)
     party = _party(scenario, traveler_ids)
     dates, nights = get_trip_dates(scenario)
-    world = catalog.load_world()
-    rules = world.rules.destinations[destination]
+    rules = catalog.get_destination_rules(destination)
     findings: list[ConstraintViolation] = []
 
     if transport is None:
         directions = (("outbound", "הלוך", scenario.trip.start_date), ("return", "חזור", scenario.trip.end_date))
         fares = []
         for direction, label, travel_date in directions:
+            serving = catalog.list_transport(destination, direction, travel_date)
             prices = [
-                _amount(option.price_pp) for option in world.transport.values()
-                if option.city == destination and option.direction == direction
-                and transport_available(
+                _amount(option.price_pp) for option in serving
+                if transport_available(
                     option, travel_date, direction=direction, destination=destination, scenario=scenario,
                 )
             ]
@@ -490,7 +488,7 @@ def estimate_minimum_cost(
 
     offers = [
         (_amount(price), catalog.get_room_capacity(room_type))
-        for hotel in world.hotels.values() if hotel.city == destination
+        for hotel in catalog.list_hotels(destination)
         for room_type, price in hotel.room_price_per_night.items()
     ]
     one_guest = min((price for price, _ in offers), default=Decimal(0))

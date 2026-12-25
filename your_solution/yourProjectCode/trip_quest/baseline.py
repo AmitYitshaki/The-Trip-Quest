@@ -14,7 +14,6 @@ from trip_quest.llm import DEFAULT_MAX_TOKENS, BedrockRequestError, CallContext,
 from trip_quest.models import Scenario
 from trip_quest.repository import TravelRepository
 
-
 BASELINE_INSTRUCTIONS = """אתה סוכן נסיעות שאחראי לתכנן טיול שלם עבור קבוצת המטיילים.
 הקלט כולל את התרחיש, כללי העולם, מאגר התחבורה, המלונות והפעילויות וסכמת הפלט הרשמית.
 השתמש רק בנתונים, במזהים ובמחירים המופיעים בקלט. בחר יעד מתוך היעדים המותרים.

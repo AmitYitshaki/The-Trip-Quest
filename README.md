@@ -15,7 +15,7 @@ copy .env.example .env        # AWS_REGION, BEDROCK_MODEL_ID, AWS_BEARER_TOKEN_B
 ```
 
 הוראות מלאות, פקודות נוספות ומבנה הקוד ב־[`your_solution/yourProjectCode/README.md`](your_solution/yourProjectCode/README.md). תוכנית העבודה והמשימות ב־[`TASKS.md`](TASKS.md), ותיעוד ארבעת שלבי האתגר (סוכן יחיד, תכנון צוות, סוכנים בודדים, סוכן נסיעות) ב־`your_solution/`.
-תצוגה חזותית וסרטון הדגמה קצר (105 שניות, נוצר אוטומטית מקבצי הפלט): `your_solution/visual/` (`plan-overview.md`, `demo.mp4`, `storyboard.png`).
+סקירה מרוכזת של ארבע התוכניות (נוצרת מקבצי הפלט): `your_solution/visual/plan-overview.md` (עם `build_overview.py`).
 
 ---
 

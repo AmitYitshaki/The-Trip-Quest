@@ -19,7 +19,6 @@ from trip_quest.services.budget import (
 )
 from trip_quest.services.eligibility import check_accessibility, check_dietary
 
-
 REVIEW_MAX_TOKENS = 600
 MAX_TRANSPORT_CANDIDATES = 4
 MAX_LODGING_CANDIDATES = 4

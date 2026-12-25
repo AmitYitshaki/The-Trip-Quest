@@ -5,8 +5,16 @@ from decimal import Decimal
 import pytest
 
 from trip_quest import agent_checks
-from trip_quest.agents import BudgetAgent, ItineraryAgent, LogisticsAgent, TravelAgent
-from trip_quest.agents import budget_agent, itinerary_agent, logistics_agent, travel_agent
+from trip_quest.agents import (
+    BudgetAgent,
+    ItineraryAgent,
+    LogisticsAgent,
+    TravelAgent,
+    budget_agent,
+    itinerary_agent,
+    logistics_agent,
+    travel_agent,
+)
 from trip_quest.agents.base import finding
 from trip_quest.agents.contracts import (
     DecisionBoard,
@@ -23,7 +31,6 @@ from trip_quest.models import ActivitySlot, AgentDecision, DayPlan
 from trip_quest.repository import TravelRepository
 from trip_quest.services import search
 from trip_quest.services.budget import calculate_budget
-
 
 REPOSITORY = TravelRepository()
 

@@ -29,7 +29,6 @@ from trip_quest.services.scheduling import (
     get_trip_dates,
 )
 
-
 PROPOSE_MAX_TOKENS = 2000
 
 ITINERARY_INSTRUCTIONS = """אתה סוכן המסלול של צוות תכנון טיול. הלוגיסטיקה — יעד, כרטיסים ומלון — כבר אושרה,

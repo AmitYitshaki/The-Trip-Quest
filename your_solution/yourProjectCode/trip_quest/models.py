@@ -15,7 +15,6 @@ from pydantic import (
     model_validator,
 )
 
-
 Destination = Literal["ETH", "ATH", "LON"]
 Location = Literal["TLV", "ETH", "ATH", "LON"]
 Weekday = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]

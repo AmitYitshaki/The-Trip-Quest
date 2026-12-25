@@ -29,8 +29,8 @@ from trip_quest.repository import TravelRepository
 from trip_quest.services.budget import InvalidCharge, calculate_budget, check_budget
 from trip_quest.services.eligibility import check_destination, check_passport
 from trip_quest.services.scheduling import (
-    DailyWindow,
     WISH_CATEGORIES,
+    DailyWindow,
     active_travelers,
     check_activity_slot,
     check_assignment_travelers,
@@ -41,7 +41,6 @@ from trip_quest.services.scheduling import (
     transport_available,
     window_from_tickets,
 )
-
 
 _DEFAULT_REPOSITORY = TravelRepository()
 _TRIP_PLAN = TypeAdapter(TripPlan)

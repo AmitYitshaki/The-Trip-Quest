@@ -21,7 +21,6 @@ from trip_quest.services.budget import calculate_budget
 from trip_quest.services.validation import evaluate_wishes
 from trip_quest.trace import TraceRecorder
 
-
 MAX_REQUESTS = 18
 
 

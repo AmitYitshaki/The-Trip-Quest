@@ -5,8 +5,8 @@ from typing import Any
 
 from trip_quest.models import PlanningRound, TraceAction, TraceEvent
 
-
 TEAM = ("travel_agent", "logistics", "itinerary", "budget")
+ACTIONS = ("propose", "veto", "revise", "approve", "escalate")
 MAX_ROUNDS = 3
 
 
@@ -58,6 +58,10 @@ def validate_trace(trace: Sequence[Mapping[str, Any]], status: str) -> list[str]
             problems.append(f"trace: הצעד בשורה {index} הוא {event['step']} במקום {index}.")
         if event["agent"] not in TEAM:
             problems.append(f"trace: הסוכן {event['agent']!r} אינו שייך לצוות.")
+        if event["action"] not in ACTIONS:
+            problems.append(
+                f"trace: הפעולה {event['action']!r} בשורה {index} אינה חוקית (מותר: {', '.join(ACTIONS)})."
+            )
         if event["round"] not in (1, 2, 3):
             problems.append(f"trace: הסבב {event['round']} מחוץ לטווח 1–3.")
         if not str(event["summary"]).strip():

@@ -25,7 +25,6 @@ from trip_quest.models import (
 from trip_quest.repository import WEEKDAYS, TravelRepository, WorldData
 from trip_quest.services.eligibility import check_accessibility, check_dietary
 
-
 _DEFAULT_REPOSITORY = TravelRepository()
 
 
@@ -125,11 +124,14 @@ def check_transport_bookings(
         findings.extend(check_assignment_travelers(
             booking.traveler_ids, participants, booking.transport_id, booking.date,
         ))
+        ticket_id, travel_date = booking.transport_id, booking.date
 
-        def report(message: str, expected: str, actual: str) -> None:
+        def report(
+            message: str, expected: str, actual: str, item_id: str = ticket_id, day: date = travel_date,
+        ) -> None:
             findings.append(ConstraintViolation(
-                constraint="transport", message=message, item_id=booking.transport_id,
-                date=booking.date, expected=expected, actual=actual,
+                constraint="transport", message=message, item_id=item_id,
+                date=day, expected=expected, actual=actual,
             ))
 
         try:
@@ -180,10 +182,14 @@ def check_room_assignments(
                 room.traveler_ids, participants, stay.hotel_id, stay.check_in,
             ))
 
-        def report(message: str, expected: str, actual: str) -> None:
+        hotel_id, check_in = stay.hotel_id, stay.check_in
+
+        def report(
+            message: str, expected: str, actual: str, item_id: str = hotel_id, day: date = check_in,
+        ) -> None:
             findings.append(ConstraintViolation(
-                constraint="lodging", message=message, item_id=stay.hotel_id,
-                date=stay.check_in, expected=expected, actual=actual,
+                constraint="lodging", message=message, item_id=item_id,
+                date=day, expected=expected, actual=actual,
             ))
 
         try:

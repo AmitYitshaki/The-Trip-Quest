@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from trip_quest.config import BASELINE_RUNS_DIR
@@ -20,6 +21,10 @@ def positive_int(value: str) -> int:
 
 
 def main() -> int:
+    # Hebrew output on a Windows console whose code page is not UTF-8 should not crash.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="The Trip Quest")
     subcommands = parser.add_subparsers(dest="command", required=True)
     inspect_parser = subcommands.add_parser("inspect", help="Inspect the supplied travel data")

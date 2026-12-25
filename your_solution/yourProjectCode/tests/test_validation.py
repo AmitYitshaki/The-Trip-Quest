@@ -585,10 +585,13 @@ def test_schema_reports_missing_fields_for_each_status(payload, fields):
 
 
 def test_schema_rejects_blank_escalation_and_incomplete_alternatives(plan):
-    report = dict(
-        scenario_id=plan.scenario_id, status="infeasible", violated_constraints=[" "],
-        question_for_human="  ", alternatives=[{"relaxes": ["budget"]}, {"relaxes": []}],
-    )
+    report = {
+        "scenario_id": plan.scenario_id,
+        "status": "infeasible",
+        "violated_constraints": [" "],
+        "question_for_human": "  ",
+        "alternatives": [{"relaxes": ["budget"]}, {"relaxes": []}],
+    }
     fields = {i.item_id for i in validate_output_schema(report)}
     assert fields >= {"question_for_human", "violated_constraints[0]", "alternatives[0].days",
                       "alternatives[1].relaxes", "alternatives[1].budget"}

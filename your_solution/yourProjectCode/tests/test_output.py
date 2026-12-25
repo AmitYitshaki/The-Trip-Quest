@@ -1,5 +1,4 @@
 import json
-from datetime import date
 from pathlib import Path
 
 import pytest
@@ -10,7 +9,6 @@ from trip_quest.repository import TravelRepository
 from trip_quest.services import search
 from trip_quest.services.validation import validate_alternatives, validate_output_schema, validate_plan
 from trip_quest.trace import validate_trace
-
 
 REPOSITORY = TravelRepository()
 FAILING_TRACE = [

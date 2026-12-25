@@ -38,15 +38,21 @@ def usage_by_agent(client: LLMClient) -> dict[str, int]:
     return totals
 
 
-def check_products(plan: FeasiblePlan | InfeasiblePlan, trace: list[dict[str, Any]], scenario: Scenario) -> list[str]:
+def check_products(
+    plan: FeasiblePlan | InfeasiblePlan,
+    trace: list[dict[str, Any]],
+    scenario: Scenario,
+    *,
+    repository: TravelRepository | None = None,
+) -> list[str]:
     """Check schema, constraints or alternatives and the trace before anything is written."""
     problems = [
         item.message for item in validate_output_schema(plan.model_dump(mode="json", exclude_none=True))
     ]
     if isinstance(plan, FeasiblePlan):
-        problems += [item.message for item in validate_plan(plan, scenario)]
+        problems += [item.message for item in validate_plan(plan, scenario, repository=repository)]
     else:
-        problems += [item.message for item in validate_alternatives(plan.alternatives, scenario)]
+        problems += [item.message for item in validate_alternatives(plan.alternatives, scenario, repository=repository)]
     problems += validate_trace(trace, plan.status)
     return problems
 
@@ -64,7 +70,7 @@ def run_scenario(
     llm = client if client is not None else LLMClient()
     scenario = catalog.load_scenario(scenario_id)
     plan, trace = TravelAgent(llm, catalog).run(scenario)
-    problems = check_products(plan, trace, scenario)
+    problems = check_products(plan, trace, scenario, repository=catalog)
     if problems:
         raise ValueError(f"{scenario_id}: " + "; ".join(problems))
     plan_path = trace_path = None

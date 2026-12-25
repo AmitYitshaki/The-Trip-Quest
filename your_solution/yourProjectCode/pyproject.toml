@@ -1,0 +1,8 @@
+[tool.ruff]
+line-length = 122
+target-version = "py313"
+
+[tool.ruff.lint]
+# Generic syntax with `Generic[...]` stays readable and matches the Pydantic models.
+ignore = ["UP046", "UP047"]
+

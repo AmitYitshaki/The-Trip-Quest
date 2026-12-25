@@ -19,7 +19,6 @@ from trip_quest.services.search import (
 )
 from trip_quest.services.validation import validate_alternatives, validate_plan
 
-
 REPOSITORY = TravelRepository()
 PARTY = ["noa", "dana", "itai", "ran", "yael"]
 

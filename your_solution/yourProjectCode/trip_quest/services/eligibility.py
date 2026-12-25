@@ -22,7 +22,6 @@ from trip_quest.models import (
 )
 from trip_quest.repository import TravelRepository
 
-
 _DEFAULT_REPOSITORY = TravelRepository()
 _IDENTIFIER = TypeAdapter(Identifier)
 _TRAVELER_IDS = TypeAdapter(TravelerIds)

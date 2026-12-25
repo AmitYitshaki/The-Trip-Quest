@@ -9,6 +9,8 @@ Structured Outputs schema check accepts it and a single response is enough.
 from datetime import date
 from typing import Literal
 
+from pydantic import Field
+
 from trip_quest.models import (
     AgentName,
     CostSummary,
@@ -23,8 +25,8 @@ from trip_quest.models import (
     Relaxation,
     Tradeoff,
     TransportBooking,
-    TravelModel,
     TravelerIds,
+    TravelModel,
 )
 
 
@@ -97,11 +99,11 @@ class DecisionBoard(TravelModel):
     round: PlanningRound
     plan_version: NonNegativeInt
     destination: Destination | None = None
-    proposed_by: list[AgentName] = []
-    approved_by: list[AgentName] = []
-    vetoed_by: list[AgentName] = []
+    proposed_by: list[AgentName] = Field(default_factory=list)
+    approved_by: list[AgentName] = Field(default_factory=list)
+    vetoed_by: list[AgentName] = Field(default_factory=list)
     search_status: Literal["feasible", "infeasible", "incomplete"] | None = None
-    relaxes: list[Relaxation] = []
+    relaxes: list[Relaxation] = Field(default_factory=list)
 
 
 class NextStep(TravelModel):

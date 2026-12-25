@@ -26,7 +26,6 @@ from trip_quest.services.budget import calculate_budget, check_budget
 from trip_quest.services.eligibility import check_accessibility, required_documents
 from trip_quest.services.scheduling import ActivityRequest, build_schedule
 
-
 AGENT_DIRECTORIES = {
     "logistics": "logistics-agent",
     "itinerary": "itinerary-agent",

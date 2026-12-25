@@ -23,7 +23,6 @@ from trip_quest.models import (
     WorldRules,
 )
 
-
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 CatalogItem = TypeVar("CatalogItem", TransportOption, Hotel, Activity)
 DataType = TypeVar("DataType")

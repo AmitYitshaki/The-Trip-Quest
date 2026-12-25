@@ -57,11 +57,11 @@ def revision_action(decision: AgentDecision, *, revising: bool) -> AgentDecision
     return decision
 
 
-def _decimal(value: Decimal | int | float) -> Decimal:
+def _decimal(value: Decimal | float) -> Decimal:
     return value if isinstance(value, Decimal) else Decimal(str(value))
 
 
-def money(value: Decimal | int | float) -> int | float:
+def money(value: Decimal | float) -> int | float:
     """Keep whole shekels integral so the JSON context stays compact and exact."""
     amount = _decimal(value)
     if amount == amount.to_integral_value():
@@ -69,7 +69,7 @@ def money(value: Decimal | int | float) -> int | float:
     return float(amount)
 
 
-def amount_text(value: Decimal | int | float) -> str:
+def amount_text(value: Decimal | float) -> str:
     """Show an amount with agorot only when they exist."""
     amount = _decimal(value)
     if amount == amount.to_integral_value():

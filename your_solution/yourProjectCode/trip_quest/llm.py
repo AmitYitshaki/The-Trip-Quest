@@ -16,7 +16,6 @@ from pydantic import BaseModel, ValidationError
 
 from trip_quest.config import Settings, load_settings
 
-
 DEFAULT_MAX_TOKENS = 4096
 MAX_STRUCTURED_ATTEMPTS = 2
 ResponseModel = TypeVar("ResponseModel", bound=BaseModel)
