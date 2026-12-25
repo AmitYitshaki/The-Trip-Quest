@@ -15,7 +15,9 @@ from trip_quest.models import (
     Destination,
     DestinationRules,
     Direction,
+    DocumentRule,
     Hotel,
+    RoomType,
     Scenario,
     TransportOption,
     WorldRules,
@@ -99,11 +101,21 @@ class TravelRepository:
     def get_hotel(self, hotel_id: str) -> Hotel:
         return self._load_world().hotels[hotel_id].model_copy(deep=True)
 
+    def get_room_capacity(self, room_type: RoomType) -> int:
+        return self._load_world().rules.room_types[room_type]
+
     def get_activity(self, activity_id: str) -> Activity:
         return self._load_world().activities[activity_id].model_copy(deep=True)
 
     def get_destination_rules(self, destination: Destination) -> DestinationRules:
         return self._load_world().rules.destinations[destination].model_copy(deep=True)
+
+    def get_world_rules(self) -> WorldRules:
+        """Read timing and destination rules without copying the entire travel catalog."""
+        return self._load_world().rules.model_copy(deep=True)
+
+    def get_document_rule(self, doc_id: str) -> DocumentRule:
+        return self._load_world().rules.documents[doc_id].model_copy(deep=True)
 
     def list_transport(
         self, destination: Destination, direction: Direction, travel_date: date
