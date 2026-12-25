@@ -4,17 +4,17 @@
 
 העבודה בענף `feature/04-06-agent-team`. יש לבדוק `git status -sb` ו־`git log -2 --oneline` לפני המשך העבודה. המשתמש ביקש לעבוד בסבבים, לאחד משימות קטנות ולעצור אחרי כל סבב לאישורו. התקשורת איתו בעברית.
 
-הושלמו סעיפים 5.1–5.5 וכל הקוד של סעיף 6 (שלב 3 — הסוכנים ובדיקתם המבודדת). קובץ [TASKS.md](TASKS.md) הוא רשימת המשימות העדכנית. הסבב האחרון הוסיף: חוזי החלטה קומפקטיים (`agents/contracts.py`), בסיס משותף (`agents/base.py`), את `LogisticsAgent`, `ItineraryAgent`, `BudgetAgent` ו־`TravelAgent` (שכבת ההחלטה), `trip_quest/agent_checks.py` לפקודת `main.py agent-check`, ארבע תיקיות `your_solution/stage3-agents/<agent>/` עם `agent.md` ו־`test_input.json`, ו־42 בדיקות ב־`tests/test_agents.py`. כל 312 הבדיקות עוברות.
+הושלמו סעיפים 5.1–5.5 וסעיף 6 במלואו (שלב 3 — הסוכנים, בדיקותיהם המבודדות וקובצי ההגשה). קובץ [TASKS.md](TASKS.md) הוא רשימת המשימות העדכנית. הסבב האחרון הוסיף: חוזי החלטה קומפקטיים (`agents/contracts.py`), בסיס משותף (`agents/base.py`), את `LogisticsAgent`, `ItineraryAgent`, `BudgetAgent` ו־`TravelAgent` (שכבת ההחלטה), `trip_quest/agent_checks.py` לפקודת `main.py agent-check`, ארבע תיקיות `your_solution/stage3-agents/<agent>/` עם `agent.md`, `test_input.json` ו־`test_output.json`, ו־42 בדיקות ב־`tests/test_agents.py`. כל 312 הבדיקות עוברות. ארבע ההרצות המבודדות החיות הושלמו (קריאת מודל אחת לכל סוכן, 14,476 טוקנים סה״כ) והתוצאות והלקחים מתועדים ב־`agent.md`. הטוקן ב־`.env` הוא קצר־תוקף — אם יפוג, לחדש אותו ולבדוק עם `main.py check-bedrock`.
 
 ## איך להמשיך
 
-נשארו שלוש משימות קטנות להשלמת שלב 3, וכולן תלויות בטוקן Bedrock תקף (הטוקן ב־`.env` פג — `Bearer Token has expired`):
+המשימה הבאה היא **7** — שלב 4 של PLACE IL (תזמור, פסילות ותיקונים):
 
-1. להריץ מהתיקייה `your_solution/yourProjectCode`: `.\.venv\Scripts\python.exe main.py agent-check --agent logistics` (ואז `itinerary`, `budget`, `travel`). ברירת המחדל לכל סוכן: `s3`, `s2`, `s2`, `s2`. הפקודה כותבת `test_output.json` ומדפיסה `Token usage` ו־`Model calls`.
-2. לתעד את צריכת הטוקנים, התוצאה והלקח בכל `agent.md` (בסעיף "הרצה מבודדת" מופיע משפט שממתין לכך) ולעדכן את `TASKS.md` (סעיפי 6.1–6.5 האחרונים).
-3. לבצע commit שלב 3 ואז להמשיך למשימה 7 (תזמור, `trace.py`, `output.py`, `main.py` על ארבעת התרחישים).
+1. `PlanningState` ו־`TravelAgent.run(scenario) -> (plan, trace)` ב־`trip_quest/agents/travel_agent.py` או מודול נפרד: מצב ריצה, סבבים (עד 3), איסוף הצעות מ־`LogisticsAgent`/`ItineraryAgent`/`BudgetAgent`, הרכבת `TripPlan` בקוד ואימותו ב־`validation.py`.
+2. מנגנון וטו ותיקון: העברת ממצאים לסוכן האחראי דרך `revise` של אותו סוכן, ביטול אישורים שהתיישנו, זיהוי הצעה חוזרת, מדידת טוקנים לפי סוכן וסבב.
+3. `escalate` באמצעות `search.generate_alternatives` ו־`InfeasiblePlan` (`violated_constraints`, `question_for_human`, לפחות שתי חלופות מאומתות), ואז `trace.py` (`TraceRecorder`), `output.py` (שמירת `trip_plan_<id>.json` ו־`trace_<id>.json`) והרצה על `s1`–`s4` אל `your_solution/outputs/` ובדיקה עם `validate.py`.
 
-אם ה־token יתחלף שוב: `main.py check-bedrock` בודק את החיבור בקריאה קצרה.
+הערה: `main.py agent-check` מריץ בדיקות מבודדות בלבד; פקודת ההרצה המלאה של הצוות תיווסף במשימה 7.5.
 
 להרצת הבדיקות ב־PowerShell משורש המאגר:
 

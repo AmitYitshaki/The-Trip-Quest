@@ -1,0 +1,86 @@
+{
+  "action": "propose",
+  "summary": "מסלול אילת משלב טיעולי טבע שקטים לנועה (שנורקלינג והרים), ארוחות מתאימות לדיאטה (צמחונית לאיתי), חיי לילה לאיתי (מועדון), ופעילויות משותפות שמכבדות את הגבלות הצעדים של דנה וחלון הזמן המצומצם של היום האחרון.",
+  "payload": {
+    "days": [
+      {
+        "date": "2027-03-11",
+        "items": [
+          {
+            "activity_id": "A-ETH-04",
+            "start": "17:00",
+            "end": "19:00",
+            "traveler_ids": [
+              "noa",
+              "dana",
+              "itai",
+              "ran",
+              "yael"
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2027-03-12",
+        "items": [
+          {
+            "activity_id": "A-ETH-01",
+            "start": "08:30",
+            "end": "11:30",
+            "traveler_ids": [
+              "noa",
+              "dana",
+              "itai",
+              "ran",
+              "yael"
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2027-03-13",
+        "items": [
+          {
+            "activity_id": "A-ETH-07",
+            "start": "20:30",
+            "end": "23:30",
+            "traveler_ids": [
+              "itai"
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2027-03-14",
+        "items": [
+          {
+            "activity_id": "A-ETH-06",
+            "start": "12:00",
+            "end": "13:30",
+            "traveler_ids": [
+              "itai"
+            ]
+          },
+          {
+            "activity_id": "A-ETH-09",
+            "start": "12:00",
+            "end": "13:30",
+            "traveler_ids": [
+              "noa",
+              "dana",
+              "ran",
+              "yael"
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2027-03-15",
+        "items": []
+      }
+    ],
+    "tradeoffs": []
+  },
+  "violations": [],
+  "suggestions": []
+}
